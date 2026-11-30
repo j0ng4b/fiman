@@ -25,6 +25,7 @@ import { categoriesTable } from '../../src/categories/categories.schema.ts';
 import { today, tomorrow } from '../../src/common/dates.ts';
 import {
     TransactionAccountingMonthAfterDueDateError,
+    TransactionAlreadyReversedError,
     TransactionBeforeAccountStartError,
     TransactionCategoryTypeMismatchError,
     TransactionDateInFutureError,
@@ -32,6 +33,8 @@ import {
     TransactionNotEditableError,
     TransactionNotFoundError,
     TransactionNotPlannedError,
+    TransactionNotRealizedError,
+    TransactionReversalBeforeRealizedError,
 } from '../../src/transactions/transactions.exceptions.ts';
 import { transactionsTable } from '../../src/transactions/transactions.schema.ts';
 import { TransactionsService } from '../../src/transactions/transactions.service.ts';
@@ -1630,5 +1633,166 @@ describe('TransactionsService', () => {
         });
     });
 
-    describe.todo('reverse', () => {});
+    describe('reverse', () => {
+        let user: User;
+        let category: Category;
+        let account: Account;
+        let realized: Transaction;
+
+        beforeEach(async () => {
+            user = await createUser(db);
+            category = await createCategory(db, user.id, 'E');
+            account = await createAccount(db, user.id);
+            realized = await createRealizedTransaction(
+                db,
+                user.id,
+                account.id,
+                category.id,
+                'E',
+                100_00,
+                100_00,
+                '2026-10-11',
+            );
+        });
+
+        it('reverses a realized transaction', async () => {
+            const reversed = await service.reverse(user.id, realized.id, {
+                reversalDate: '2026-10-11',
+            });
+
+            expect(reversed).toEqual({
+                ...realized,
+                reversalDate: '2026-10-11',
+                updatedAt: expect.any(String),
+            });
+
+            await expect(
+                findTransaction(db, realized.id),
+            ).resolves.toMatchObject({
+                reversalDate: '2026-10-11',
+            });
+        });
+
+        it('defaults the reversal date to today when omitted', async () => {
+            await expect(
+                service.reverse(user.id, realized.id, {}),
+            ).resolves.toMatchObject({ reversalDate: today() });
+        });
+
+        it('rejects reversal when the transaction does not exist', async () => {
+            await expect(
+                service.reverse(user.id, -1, {
+                    reversalDate: today(),
+                }),
+            ).rejects.toThrow(TransactionNotFoundError);
+        });
+
+        it('rejects reversal when the transaction belongs to another user', async () => {
+            const otherUser = await createUser(db);
+
+            await expect(
+                service.reverse(otherUser.id, realized.id, {
+                    reversalDate: today(),
+                }),
+            ).rejects.toThrow(TransactionNotFoundError);
+
+            await expect(findTransaction(db, realized.id)).resolves.toEqual(
+                realized,
+            );
+        });
+
+        it.for(['planned', 'canceled'] as const)(
+            'rejects reversal of %s transactions',
+            async (status) => {
+                let transaction: Transaction;
+                if (status === 'planned') {
+                    transaction = await createPlannedTransaction(
+                        db,
+                        user.id,
+                        account.id,
+                        category.id,
+                        'E',
+                    );
+                } else {
+                    transaction = await createCanceledTransaction(
+                        db,
+                        user.id,
+                        account.id,
+                        category.id,
+                        'E',
+                    );
+                }
+
+                await expect(
+                    service.reverse(user.id, transaction.id, {}),
+                ).rejects.toThrow(TransactionNotRealizedError);
+
+                await expect(
+                    findTransaction(db, transaction.id),
+                ).resolves.toEqual(transaction);
+            },
+        );
+
+        it('rejects reversal of an already reversed transaction', async () => {
+            await service.reverse(user.id, realized.id, {
+                reversalDate: '2026-10-15',
+            });
+
+            await expect(
+                service.reverse(user.id, realized.id, {
+                    reversalDate: today(),
+                }),
+            ).rejects.toThrow(TransactionAlreadyReversedError);
+
+            await expect(
+                findTransaction(db, realized.id),
+            ).resolves.toMatchObject({
+                reversalDate: '2026-10-15',
+            });
+        });
+
+        it('rejects a reversal date after today', async () => {
+            await expect(
+                service.reverse(user.id, realized.id, {
+                    reversalDate: tomorrow(),
+                }),
+            ).rejects.toThrow(TransactionDateInFutureError);
+
+            await expect(findTransaction(db, realized.id)).resolves.toEqual(
+                realized,
+            );
+        });
+
+        it('rejects a reversal date before the transaction date', async () => {
+            await expect(
+                service.reverse(user.id, realized.id, {
+                    reversalDate: '2026-10-10',
+                }),
+            ).rejects.toThrow(TransactionReversalBeforeRealizedError);
+
+            await expect(findTransaction(db, realized.id)).resolves.toEqual(
+                realized,
+            );
+        });
+
+        it('lets only one of two concurrent reversal succeed', async () => {
+            const results = await Promise.allSettled([
+                service.reverse(user.id, realized.id, {
+                    reversalDate: '2026-10-30',
+                }),
+                service.reverse(user.id, realized.id, {
+                    reversalDate: '2026-11-05',
+                }),
+            ]);
+
+            expect(
+                results.filter((r) => r.status === 'fulfilled'),
+            ).toHaveLength(1);
+
+            const [rejected] = results.filter((r) => r.status === 'rejected');
+            expect(rejected?.reason).toBeInstanceOf(
+                TransactionAlreadyReversedError,
+            );
+        });
+    });
 });
