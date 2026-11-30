@@ -138,7 +138,7 @@ describe('TransactionsService', () => {
         });
 
         it('returns all transactions of the user', async () => {
-            let transactions: Transaction[] = [];
+            const transactions: Transaction[] = [];
             for (let i = 0; i < 2; i++) {
                 transactions.push(
                     await createPlannedTransaction(
@@ -1535,7 +1535,185 @@ describe('TransactionsService', () => {
         });
     });
 
-    describe.todo('realize', () => {});
+    describe('realize', () => {
+        let user: User;
+        let category: Category;
+        let account: Account;
+        let planned: Transaction;
+
+        beforeEach(async () => {
+            user = await createUser(db);
+            category = await createCategory(db, user.id, 'I');
+            account = await createAccount(db, user.id);
+            planned = await createPlannedTransaction(
+                db,
+                user.id,
+                account.id,
+                category.id,
+                'I',
+                50_00,
+            );
+        });
+
+        it('realizes a planned transaction with the given paid amount and date', async () => {
+            const realized = await service.realize(user.id, planned.id, {
+                paidAmount: 45_00,
+                transactionDate: '2026-11-15',
+            });
+
+            expect(realized).toEqual({
+                ...planned,
+                status: 'C',
+                paidAmount: 45_00,
+                transactionDate: '2026-11-15',
+                updatedAt: expect.any(String),
+            });
+
+            await expect(findTransaction(db, realized.id)).resolves.toEqual(
+                realized,
+            );
+        });
+
+        it('defaults the realized date to today when omitted', async () => {
+            await expect(
+                service.realize(user.id, planned.id, {
+                    paidAmount: 50_00,
+                }),
+            ).resolves.toMatchObject({
+                transactionDate: today(),
+            });
+        });
+
+        it('rejects a realized date after today', async () => {
+            await expect(
+                service.realize(user.id, planned.id, {
+                    paidAmount: 50_00,
+                    transactionDate: tomorrow(),
+                }),
+            ).rejects.toThrow(TransactionDateInFutureError);
+
+            await expect(findTransaction(db, planned.id)).resolves.toEqual(
+                planned,
+            );
+        });
+
+        it('rejects realizing a transaction that does not exist', async () => {
+            await expect(
+                service.realize(user.id, -1, { paidAmount: 50_00 }),
+            ).rejects.toThrow(TransactionNotFoundError);
+        });
+
+        it('rejects realizing a transaction that belongs to another user', async () => {
+            const otherUser = await createUser(db);
+
+            await expect(
+                service.realize(otherUser.id, planned.id, {
+                    paidAmount: 50_00,
+                }),
+            ).rejects.toThrow(TransactionNotFoundError);
+
+            await expect(findTransaction(db, planned.id)).resolves.toEqual(
+                planned,
+            );
+        });
+
+        it.for(['realized', 'canceled'] as const)(
+            'rejects realizing a %s transaction',
+            async (status) => {
+                let transaction: Transaction;
+                if (status === 'realized') {
+                    transaction = await createRealizedTransaction(
+                        db,
+                        user.id,
+                        account.id,
+                        category.id,
+                        'I',
+                    );
+                } else {
+                    transaction = await createCanceledTransaction(
+                        db,
+                        user.id,
+                        account.id,
+                        category.id,
+                        'I',
+                    );
+                }
+
+                await expect(
+                    service.realize(user.id, transaction.id, {
+                        paidAmount: 60_00,
+                    }),
+                ).rejects.toThrow(TransactionNotPlannedError);
+
+                await expect(
+                    findTransaction(db, transaction.id),
+                ).resolves.toEqual(transaction);
+            },
+        );
+
+        describe('account start date boundaries', () => {
+            let recentAccountTransaction: Transaction;
+
+            beforeEach(async () => {
+                const recentAccount = await createAccount(
+                    db,
+                    user.id,
+                    'Recent Account',
+                    0,
+                    '2026-10-15',
+                );
+
+                recentAccountTransaction = await createPlannedTransaction(
+                    db,
+                    user.id,
+                    recentAccount.id,
+                    category.id,
+                    'I',
+                    50_00,
+                    '2026-10-20',
+                );
+            });
+
+            it('rejects a realized date before the account start date', async () => {
+                await expect(
+                    service.realize(user.id, recentAccountTransaction.id, {
+                        paidAmount: 50_00,
+                        transactionDate: '2026-10-14',
+                    }),
+                ).rejects.toThrow(TransactionBeforeAccountStartError);
+
+                await expect(
+                    findTransaction(db, recentAccountTransaction.id),
+                ).resolves.toEqual(recentAccountTransaction);
+            });
+
+            it('accepts a realized date equal to the account start date', async () => {
+                await expect(
+                    service.realize(user.id, recentAccountTransaction.id, {
+                        paidAmount: 50_00,
+                        transactionDate: '2026-10-15',
+                    }),
+                ).resolves.toMatchObject({
+                    status: 'C',
+                    transactionDate: '2026-10-15',
+                });
+            });
+        });
+
+        it('lets only one of two concurrent realizations succeed', async () => {
+            const results = await Promise.allSettled([
+                service.realize(user.id, planned.id, { paidAmount: 150_00 }),
+                service.realize(user.id, planned.id, { paidAmount: 50_00 }),
+            ]);
+
+            expect(
+                results.filter((r) => r.status === 'fulfilled'),
+            ).toHaveLength(1);
+
+            const [rejected] = results.filter((r) => r.status === 'rejected');
+            expect(rejected?.reason).toBeInstanceOf(TransactionNotPlannedError);
+        });
+    });
 
     describe('cancel', () => {
         let user: User;
