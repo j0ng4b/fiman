@@ -1,15 +1,25 @@
 import type { Pool } from 'pg';
+import { eq } from 'drizzle-orm';
 import { inject } from 'vitest';
 
 import type { Account } from '../../src/accounts/accounts.schema.ts';
+import type { Category } from '../../src/categories/categories.schema.ts';
 import type { Database } from '../../src/database/database.types.ts';
 import type { User } from '../../src/users/users.schema.ts';
 import { AccountNotFoundError } from '../../src/accounts/accounts.exceptions.ts';
 import { today, tomorrow, yesterday } from '../../src/common/dates.ts';
+import { transactionsTable } from '../../src/transactions/transactions.schema.ts';
 import { ViewsService } from '../../src/views/views.service.ts';
 
 import { createTestDatabase, resetDatabase } from './helpers/database.ts';
-import { createAccount, createUser } from './helpers/factories.ts';
+import {
+    createAccount,
+    createCategory,
+    createPlannedTransaction,
+    createRealizedTransaction,
+    createTransfer,
+    createUser,
+} from './helpers/factories.ts';
 
 describe('ViewsService', () => {
     let db: Database;
@@ -61,15 +71,171 @@ describe('ViewsService', () => {
         });
 
         describe('opening balance', () => {
-            it('returns the initial balance when there are no movements', async () => {});
+            const period = { from: '2026-11-10', to: '2026-11-30' };
 
-            it('includes previous realized movements', async () => {});
+            let incomeCategory: Category;
+            let expenseCategory: Category;
 
-            it('includes previous planned movements only in the projected balance', async () => {});
+            beforeEach(async () => {
+                incomeCategory = await createCategory(db, user.id, 'I');
+                expenseCategory = await createCategory(db, user.id, 'E');
+            });
 
-            it('includes previous transfers', async () => {});
+            it('returns the initial balance when there are no movements', async () => {
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    opening: {
+                        confirmed: 1000_00,
+                        projected: 1000_00,
+                    },
+                    days: [],
+                });
+            });
 
-            it('accounts for previous reversals', async () => {});
+            it('includes previous realized movements', async () => {
+                await createRealizedTransaction(
+                    db,
+                    user.id,
+                    account.id,
+                    incomeCategory.id,
+                    'I',
+                    210_00,
+                    200_00,
+                    '2026-10-01',
+                    '2026-10-01',
+                );
+
+                await createRealizedTransaction(
+                    db,
+                    user.id,
+                    account.id,
+                    expenseCategory.id,
+                    'E',
+                    30_00,
+                    30_00,
+                    '2026-10-15',
+                    '2026-10-15',
+                );
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    opening: {
+                        confirmed: 1170_00,
+                        projected: 1170_00,
+                    },
+                });
+            });
+
+            it('includes previous planned movements only in the projected balance', async () => {
+                await createPlannedTransaction(
+                    db,
+                    user.id,
+                    account.id,
+                    incomeCategory.id,
+                    'I',
+                    50_00,
+                    '2026-10-20',
+                );
+
+                await createPlannedTransaction(
+                    db,
+                    user.id,
+                    account.id,
+                    expenseCategory.id,
+                    'E',
+                    20_00,
+                    '2026-11-05',
+                );
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    opening: {
+                        confirmed: 1000_00,
+                        projected: 1030_00,
+                    },
+                });
+            });
+
+            it('includes previous transfers', async () => {
+                const otherAccount = await createAccount(
+                    db,
+                    user.id,
+                    'Other account',
+                    0,
+                );
+
+                // received
+                await createTransfer(
+                    db,
+                    user.id,
+                    otherAccount.id,
+                    account.id,
+                    100_00,
+                    '2026-10-10',
+                );
+
+                // sent
+                await createTransfer(
+                    db,
+                    user.id,
+                    account.id,
+                    otherAccount.id,
+                    25_00,
+                    '2026-10-12',
+                );
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    opening: {
+                        confirmed: 1075_00,
+                        projected: 1075_00,
+                    },
+                });
+            });
+
+            it('accounts for previous reversals', async () => {
+                const reversed = await createRealizedTransaction(
+                    db,
+                    user.id,
+                    account.id,
+                    expenseCategory.id,
+                    'E',
+                    40_00,
+                    40_00,
+                    '2026-10-01',
+                    '2026-10-01',
+                );
+
+                await createRealizedTransaction(
+                    db,
+                    user.id,
+                    account.id,
+                    incomeCategory.id,
+                    'I',
+                    7_00,
+                    7_00,
+                    '2026-10-02',
+                    '2026-10-02',
+                );
+
+                await db
+                    .update(transactionsTable)
+                    .set({ reversalDate: '2026-10-05' })
+                    .where(eq(transactionsTable.id, reversed.id));
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    opening: {
+                        confirmed: 1007_00,
+                        projected: 1007_00,
+                    },
+                });
+            });
         });
 
         describe('daily movements', () => {
