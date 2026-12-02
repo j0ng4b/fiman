@@ -535,9 +535,93 @@ describe('ViewsService', () => {
         });
 
         describe('balances', () => {
-            it('calculates the daily results and the cumulative balance', async () => {});
+            it('calculates the daily results and the cumulative balance', async () => {
+                // Opening: confirmed 1000_00 + 500_00, projected also - 100_00
+                await realized('I', 500_00, '2026-10-05');
+                await planned('E', 100_00, '2026-10-20');
 
-            it('includes transfers in the balance but not in the result', async () => {});
+                // Created out of chronological order on purpose
+                await realized('I', 7_00, '2026-11-20');
+                await planned('I', 10_00, '2026-11-12');
+                await realized('E', 50_00, '2026-11-12');
+                await planned('E', 80_00, '2026-11-10');
+                await realized('I', 300_00, '2026-11-10');
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    opening: { confirmed: 1500_00, projected: 1400_00 },
+                    days: [
+                        {
+                            date: '2026-11-10',
+                            result: { confirmed: 300_00, projected: 220_00 },
+                            balance: { confirmed: 1800_00, projected: 1620_00 },
+                        },
+
+                        {
+                            date: '2026-11-12',
+                            result: { confirmed: -50_00, projected: -40_00 },
+                            balance: { confirmed: 1750_00, projected: 1580_00 },
+                        },
+
+                        {
+                            date: '2026-11-20',
+                            result: { confirmed: 7_00, projected: 7_00 },
+                            balance: { confirmed: 1757_00, projected: 1587_00 },
+                        },
+                    ],
+                });
+            });
+
+            it('includes transfers in the balance but not in the result', async () => {
+                const otherAccount = await createAccount(
+                    db,
+                    user.id,
+                    'Other',
+                    0,
+                );
+
+                await realized('I', 10_00, '2026-11-12');
+                await transfer(
+                    otherAccount.id,
+                    account.id,
+                    100_00,
+                    '2026-11-12',
+                );
+
+                await transfer(
+                    account.id,
+                    otherAccount.id,
+                    30_00,
+                    '2026-11-12',
+                );
+
+                // A day with transfers only
+                await transfer(
+                    account.id,
+                    otherAccount.id,
+                    20_00,
+                    '2026-11-15',
+                );
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    days: [
+                        {
+                            date: '2026-11-12',
+                            result: { confirmed: 10_00, projected: 10_00 },
+                            balance: { confirmed: 1080_00, projected: 1080_00 },
+                        },
+
+                        {
+                            date: '2026-11-15',
+                            result: { confirmed: 0, projected: 0 },
+                            balance: { confirmed: 1060_00, projected: 1060_00 },
+                        },
+                    ],
+                });
+            });
         });
 
         describe('period', () => {
