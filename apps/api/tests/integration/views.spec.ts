@@ -625,15 +625,96 @@ describe('ViewsService', () => {
         });
 
         describe('period', () => {
-            it('includes movements on the period boundaries', async () => {});
+            it('includes movements on the period boundaries', async () => {
+                await realized('I', 3_00, '2026-11-09'); // goes to the opening
+                await realized('I', 1_00, '2026-11-10');
+                await realized('I', 2_00, '2026-11-30');
 
-            it('ignores movements after the period', async () => {});
+                const view = await service.daily(user.id, account.id, period);
 
-            it('returns only the days with movements', async () => {});
+                expect(view.opening.confirmed).toBe(1003_00);
+                expect(view.days.map((day) => day.date)).toEqual([
+                    '2026-11-10',
+                    '2026-11-30',
+                ]);
+            });
 
-            it('returns the days in chronological order', async () => {});
+            it('ignores movements after the period', async () => {
+                const otherAccount = await createAccount(
+                    db,
+                    user.id,
+                    'Other',
+                    0,
+                );
 
-            it('returns no days when there are no movements in the period', async () => {});
+                await realized('I', 1_00, '2026-12-01');
+                await planned('E', 2_00, '2026-12-05');
+                await transfer(otherAccount.id, account.id, 3_00, '2026-12-10');
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toMatchObject({
+                    days: [],
+                    opening: {
+                        confirmed: 1000_00,
+                        projected: 1000_00,
+                    },
+                });
+            });
+
+            it('returns only the days with movements', async () => {
+                await realized('I', 1_00, '2026-11-11');
+                await planned('E', 2_00, '2026-11-20');
+
+                const view = await service.daily(user.id, account.id, period);
+
+                expect(view.days.map((day) => day.date)).toEqual([
+                    '2026-11-11',
+                    '2026-11-20',
+                ]);
+            });
+
+            it('returns the days in chronological order', async () => {
+                const otherAccount = await createAccount(
+                    db,
+                    user.id,
+                    'Other',
+                    0,
+                );
+
+                // Created out of chronological order on purpose
+                await realized('I', 1_00, '2026-11-25');
+                await transfer(otherAccount.id, account.id, 2_00, '2026-11-11');
+                await planned('E', 3_00, '2026-11-18');
+                await realized('E', 4_00, '2026-11-14');
+
+                const view = await service.daily(user.id, account.id, period);
+
+                expect(view.days.map((day) => day.date)).toEqual([
+                    '2026-11-11',
+                    '2026-11-14',
+                    '2026-11-18',
+                    '2026-11-25',
+                ]);
+            });
+
+            it('returns no days when there are no movements in the period', async () => {
+                await realized('I', 200_00, '2026-10-01');
+
+                await expect(
+                    service.daily(user.id, account.id, period),
+                ).resolves.toEqual({
+                    accountId: account.id,
+                    from: period.from,
+                    to: period.to,
+
+                    days: [],
+                    opening: {
+                        confirmed: 1200_00,
+                        projected: 1200_00,
+                    },
+                });
+            });
         });
     });
 });
