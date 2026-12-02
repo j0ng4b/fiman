@@ -7,6 +7,7 @@ import { InstallmentsModule } from './installments/installments.module.ts';
 import { TransactionsModule } from './transactions/transactions.module.ts';
 import { TransfersModule } from './transfers/transfers.module.ts';
 import { UsersModule } from './users/users.module.ts';
+import { ViewsModule } from './views/views.module.ts';
 
 @Module({
     imports: [
@@ -18,6 +19,8 @@ import { UsersModule } from './users/users.module.ts';
         TransactionsModule,
         TransfersModule,
         UsersModule,
+
+        ViewsModule,
     ],
 })
 export class AppModule {}

@@ -1,0 +1,323 @@
+import type { SQL, SQLWrapper } from 'drizzle-orm';
+import { Inject, Injectable } from '@nestjs/common';
+import { and, eq, gte, isNotNull, lt, lte, sql } from 'drizzle-orm';
+import { QueryBuilder } from 'drizzle-orm/pg-core';
+
+import type { EntryType } from '../common/dto.ts';
+import type { Database, DbTransaction } from '../database/database.types.ts';
+import { AccountNotFoundError } from '../accounts/accounts.exceptions.ts';
+import { accountsTable } from '../accounts/accounts.schema.ts';
+import { DATABASE } from '../database/database.constants.ts';
+import { transactionsTable } from '../transactions/transactions.schema.ts';
+import { transfersTable } from '../transfers/transfers.schema.ts';
+
+import type { Balance, DailyEntry, DailyView } from './views.types.ts';
+import { DailyViewQuery } from './views.dto.ts';
+
+type AmountColumn =
+    | 'confirmedIncome'
+    | 'confirmedExpense'
+    | 'plannedIncome'
+    | 'plannedExpense'
+    | 'transfersReceived'
+    | 'transfersSent';
+
+type DayTotals = { date: string } & Record<AmountColumn, number>;
+
+/** The amount when the transaction has the given type, 0 otherwise. */
+function whenType(type: EntryType, amount: SQLWrapper): SQL<number> {
+    return sql<number>`CASE
+        WHEN ${transactionsTable.type} = ${type} THEN ${amount}
+        ELSE 0
+    END`;
+}
+
+/** Sum of an expression, as a number. */
+function total(expression: SQLWrapper): SQL<number> {
+    return sql<number>`COALESCE(SUM(${expression}), 0)`.mapWith(Number);
+}
+
+/**
+ * Columns of a movement, always in the same order.
+ *
+ * @param occurredOn - Day the movement counts on.
+ * @param amounts - The amounts the movement carries; the others are zero.
+ */
+function movementFields(
+    occurredOn: SQLWrapper,
+    amounts: Partial<Record<AmountColumn, SQLWrapper>>,
+) {
+    const amount = (column: AmountColumn) => amounts[column] ?? sql<number>`0`;
+
+    return {
+        occurredOn: sql<string>`${occurredOn}`.as('occurred_on'),
+
+        confirmedIncome: sql<number>`${amount('confirmedIncome')}`.as(
+            'confirmed_income',
+        ),
+
+        confirmedExpense: sql<number>`${amount('confirmedExpense')}`.as(
+            'confirmed_expense',
+        ),
+
+        plannedIncome: sql<number>`${amount('plannedIncome')}`.as(
+            'planned_income',
+        ),
+
+        plannedExpense: sql<number>`${amount('plannedExpense')}`.as(
+            'planned_expense',
+        ),
+
+        transfersReceived: sql<number>`${amount('transfersReceived')}`.as(
+            'transfers_received',
+        ),
+
+        transfersSent: sql<number>`${amount('transfersSent')}`.as(
+            'transfers_sent',
+        ),
+    };
+}
+
+/**
+ * Every movement of an account as one row per event, with the amount in the
+ * column that says what it is. The branches follow the rules:
+ *
+ * 1. Realized transactions, on the realized date, with the realized amount
+ *    (RN-036).
+ * 2. Reversals, on the reversal date, as a negative adjustment (RN-035).
+ * 3. Planned transactions, on the due date; overdue ones stay there (RN-034).
+ * 4. Transfers received and 5. sent, on the transfer date (RN-038).
+ *
+ * Canceled transactions appear in none of them (RN-020).
+ *
+ * @param accountId - ID of the account.
+ *
+ * @returns A CTE named `movements`.
+ */
+function movementsOf(accountId: number) {
+    const t = transactionsTable;
+    const tf = transfersTable;
+    const qb = new QueryBuilder();
+
+    const realized = qb
+        .select(
+            movementFields(t.transactionDate, {
+                confirmedIncome: whenType('I', t.paidAmount),
+                confirmedExpense: whenType('E', t.paidAmount),
+            }),
+        )
+        .from(t)
+        .where(and(eq(t.accountId, accountId), eq(t.status, 'C')));
+
+    const reversals = qb
+        .select(
+            movementFields(t.reversalDate, {
+                confirmedIncome: whenType('I', sql`-${t.paidAmount}`),
+                confirmedExpense: whenType('E', sql`-${t.paidAmount}`),
+            }),
+        )
+        .from(t)
+        .where(
+            and(
+                eq(t.accountId, accountId),
+                eq(t.status, 'C'),
+                isNotNull(t.reversalDate),
+            ),
+        );
+
+    const planned = qb
+        .select(
+            movementFields(t.dueDate, {
+                plannedIncome: whenType('I', t.amount),
+                plannedExpense: whenType('E', t.amount),
+            }),
+        )
+        .from(t)
+        .where(and(eq(t.accountId, accountId), eq(t.status, 'P')));
+
+    const received = qb
+        .select(movementFields(tf.date, { transfersReceived: tf.amount }))
+        .from(tf)
+        .where(eq(tf.toAccountId, accountId));
+
+    const sent = qb
+        .select(movementFields(tf.date, { transfersSent: tf.amount }))
+        .from(tf)
+        .where(eq(tf.fromAccountId, accountId));
+
+    return qb
+        .$with('movements')
+        .as(
+            realized
+                .unionAll(reversals)
+                .unionAll(planned)
+                .unionAll(received)
+                .unionAll(sent),
+        );
+}
+
+/**
+ * Walks the days in order, accumulating the balance from the opening one.
+ *
+ * The result of a day is income minus expense; transfers are not income nor
+ * expense, so they only move the balance (RN-039).
+ *
+ * @param opening - Balance at the end of the day before the first one.
+ * @param rows - Totals per day, in chronological order.
+ *
+ * @returns One entry per day, with the balance at the end of it.
+ */
+function accumulate(opening: Balance, rows: DayTotals[]): DailyEntry[] {
+    let confirmed = opening.confirmed;
+    let projected = opening.projected;
+
+    return rows.map((row): DailyEntry => {
+        const transfers = row.transfersReceived - row.transfersSent;
+        const confirmedResult = row.confirmedIncome - row.confirmedExpense;
+        const plannedResult =
+            confirmedResult + row.plannedIncome - row.plannedExpense;
+
+        confirmed += confirmedResult + transfers;
+        projected += plannedResult + transfers;
+
+        return {
+            date: row.date,
+
+            confirmed: {
+                income: row.confirmedIncome,
+                expense: row.confirmedExpense,
+            },
+
+            planned: {
+                income: row.plannedIncome,
+                expense: row.plannedExpense,
+            },
+
+            transfers: {
+                received: row.transfersReceived,
+                sent: row.transfersSent,
+            },
+
+            result: {
+                confirmed: confirmedResult,
+                projected: plannedResult,
+            },
+
+            balance: {
+                confirmed,
+                projected,
+            },
+        };
+    });
+}
+
+@Injectable()
+export class ViewsService {
+    constructor(@Inject(DATABASE) private readonly db: Database) {}
+
+    /**
+     * Daily view of an account: the movements of each day in a period, the
+     * result of the day and the balance at the end of it, confirmed (only
+     * realized) and projected (realized and planned).
+     *
+     * @param userId - ID of the account owner.
+     * @param accountId - ID of the account.
+     * @param query - Period of the view.
+     *
+     * @returns The opening balance and one entry per day with movements.
+     *
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     */
+    async daily(
+        userId: number,
+        accountId: number,
+        query: DailyViewQuery,
+    ): Promise<DailyView> {
+        return await this.db.transaction(
+            async (tx: DbTransaction) => {
+                const [account] = await tx
+                    .select({ initialBalance: accountsTable.initialBalance })
+                    .from(accountsTable)
+                    .where(
+                        and(
+                            eq(accountsTable.userId, userId),
+                            eq(accountsTable.id, accountId),
+                        ),
+                    );
+
+                if (!account) {
+                    throw new AccountNotFoundError(accountId);
+                }
+
+                const movements = movementsOf(accountId);
+
+                // Everything before the period.
+                const [before] = await tx
+                    .with(movements)
+                    .select({
+                        confirmed: total(sql<number>`
+                              ${movements.confirmedIncome}
+                            + ${movements.transfersReceived}
+                            - ${movements.confirmedExpense}
+                            - ${movements.transfersSent}
+                        `),
+                        projected: total(sql<number>`
+                              ${movements.confirmedIncome}
+                            + ${movements.plannedIncome}
+                            + ${movements.transfersReceived}
+                            - ${movements.confirmedExpense}
+                            - ${movements.plannedExpense}
+                            - ${movements.transfersSent}
+                        `),
+                    })
+                    .from(movements)
+                    .where(lt(movements.occurredOn, query.from));
+
+                if (!before) {
+                    throw new Error('Opening balance query returned no row');
+                }
+
+                const days = await tx
+                    .with(movements)
+                    .select({
+                        date: movements.occurredOn,
+                        confirmedIncome: total(movements.confirmedIncome),
+                        confirmedExpense: total(movements.confirmedExpense),
+                        plannedIncome: total(movements.plannedIncome),
+                        plannedExpense: total(movements.plannedExpense),
+                        transfersReceived: total(movements.transfersReceived),
+                        transfersSent: total(movements.transfersSent),
+                    })
+                    .from(movements)
+                    .where(
+                        and(
+                            gte(movements.occurredOn, query.from),
+                            lte(movements.occurredOn, query.to),
+                        ),
+                    )
+                    .groupBy(movements.occurredOn)
+                    .orderBy(movements.occurredOn);
+
+                const opening: Balance = {
+                    confirmed: account.initialBalance + before.confirmed,
+                    projected: account.initialBalance + before.projected,
+                };
+
+                return {
+                    accountId,
+                    from: query.from,
+                    to: query.to,
+
+                    opening,
+                    days: accumulate(opening, days),
+                };
+            },
+
+            {
+                isolationLevel: 'repeatable read',
+                accessMode: 'read only',
+            },
+        );
+    }
+}
