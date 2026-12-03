@@ -22,7 +22,7 @@ type AmountColumn =
     | 'transfersReceived'
     | 'transfersSent';
 
-type DayTotals = { date: string } & Record<AmountColumn, number>;
+type PeriodTotals = { period: string } & Record<AmountColumn, number>;
 
 /** The amount when the transaction has the given type, 0 otherwise. */
 function whenType(type: EntryType, amount: SQLWrapper): SQL<number> {
@@ -167,7 +167,7 @@ function movementsOf(accountId: number) {
  *
  * @returns One entry per day, with the balance at the end of it.
  */
-function accumulate(opening: Balance, rows: DayTotals[]): PeriodEntry[] {
+function accumulate(opening: Balance, rows: PeriodTotals[]): PeriodEntry[] {
     let confirmed = opening.confirmed;
     let projected = opening.projected;
 
@@ -181,7 +181,7 @@ function accumulate(opening: Balance, rows: DayTotals[]): PeriodEntry[] {
         projected += plannedResult + transfers;
 
         return {
-            period: row.date,
+            period: row.period,
 
             confirmed: {
                 income: row.confirmedIncome,
@@ -281,7 +281,7 @@ export class ViewsService {
                 const days = await tx
                     .with(movements)
                     .select({
-                        date: sql<string>`to_char(${movements.occurredOn}, 'YYYY-MM-DD')`,
+                        period: sql<string>`to_char(${movements.occurredOn}, 'YYYY-MM-DD')`,
                         confirmedIncome: total(movements.confirmedIncome),
                         confirmedExpense: total(movements.confirmedExpense),
                         plannedIncome: total(movements.plannedIncome),
