@@ -11,8 +11,8 @@ import { DATABASE } from '../database/database.constants.ts';
 import { transactionsTable } from '../transactions/transactions.schema.ts';
 import { transfersTable } from '../transfers/transfers.schema.ts';
 
-import type { Balance, DailyEntry, DailyView } from './views.types.ts';
-import { DailyViewQuery } from './views.dto.ts';
+import type { DailyViewQuery } from './views.dto.ts';
+import type { Balance, PeriodEntry, PeriodView } from './views.types.ts';
 
 type AmountColumn =
     | 'confirmedIncome'
@@ -167,11 +167,11 @@ function movementsOf(accountId: number) {
  *
  * @returns One entry per day, with the balance at the end of it.
  */
-function accumulate(opening: Balance, rows: DayTotals[]): DailyEntry[] {
+function accumulate(opening: Balance, rows: DayTotals[]): PeriodEntry[] {
     let confirmed = opening.confirmed;
     let projected = opening.projected;
 
-    return rows.map((row): DailyEntry => {
+    return rows.map((row): PeriodEntry => {
         const transfers = row.transfersReceived - row.transfersSent;
         const confirmedResult = row.confirmedIncome - row.confirmedExpense;
         const plannedResult =
@@ -181,7 +181,7 @@ function accumulate(opening: Balance, rows: DayTotals[]): DailyEntry[] {
         projected += plannedResult + transfers;
 
         return {
-            date: row.date,
+            period: row.date,
 
             confirmed: {
                 income: row.confirmedIncome,
@@ -233,7 +233,7 @@ export class ViewsService {
         userId: number,
         accountId: number,
         query: DailyViewQuery,
-    ): Promise<DailyView> {
+    ): Promise<PeriodView> {
         return await this.db.transaction(
             async (tx: DbTransaction) => {
                 const [account] = await tx
@@ -281,7 +281,7 @@ export class ViewsService {
                 const days = await tx
                     .with(movements)
                     .select({
-                        date: movements.occurredOn,
+                        date: sql<string>`to_char(${movements.occurredOn}, 'YYYY-MM-DD')`,
                         confirmedIncome: total(movements.confirmedIncome),
                         confirmedExpense: total(movements.confirmedExpense),
                         plannedIncome: total(movements.plannedIncome),
@@ -310,7 +310,7 @@ export class ViewsService {
                     to: query.to,
 
                     opening,
-                    days: accumulate(opening, days),
+                    periods: accumulate(opening, days),
                 };
             },
 

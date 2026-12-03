@@ -5,16 +5,18 @@ export type Balance = {
     projected: number;
 };
 
-export type DailyEntry = {
-    date: IsoDate;
+export type PeriodEntry = {
+    // Formats:
+    //   YYYY-MM-DD  (daily)
+    //   YYYY-MM     (monthly)
+    //   YYYY        (yearly)
+    period: IsoDate;
 
-    /** Realized amounts of the day, net of reversals made that day. */
     confirmed: {
         income: number;
         expense: number;
     };
 
-    /** Planned amounts due on the day, overdue ones included. */
     planned: {
         income: number;
         expense: number;
@@ -25,21 +27,21 @@ export type DailyEntry = {
         sent: number;
     };
 
-    /** Income minus expense of the day (transfers excluded). */
+    // Income minus expense of the period (transfers excluded).
     result: Balance;
 
-    /** Balance at the end of the day. */
+    // Balance at the end of the period.
     balance: Balance;
 };
 
-export type DailyView = {
+export type PeriodView = {
     accountId: number;
     from: IsoDate;
     to: IsoDate;
 
-    /** Balance at the end of the day before `from`. */
+    // Balance at the end of the period before the first one asked.
     opening: Balance;
 
-    /** Days with movements only, in order. */
-    days: DailyEntry[];
+    // Periods with movements only, in order.
+    periods: PeriodEntry[];
 };

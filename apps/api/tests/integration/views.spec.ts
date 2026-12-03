@@ -153,11 +153,11 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
+                    periods: [],
                     opening: {
                         confirmed: 1000_00,
                         projected: 1000_00,
                     },
-                    days: [],
                 });
             });
 
@@ -367,9 +367,9 @@ describe('ViewsService', () => {
                         projected: 1000_00,
                     },
 
-                    days: [
+                    periods: [
                         {
-                            date: '2026-11-12',
+                            period: '2026-11-12',
                             confirmed: { income: 10_00, expense: 0 },
                             planned: { income: 0, expense: 0 },
                             transfers: { received: 0, sent: 0 },
@@ -398,15 +398,15 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
-                    days: [
+                    periods: [
                         {
-                            date: '2026-11-12',
+                            period: '2026-11-12',
                             confirmed: { income: 200_00, expense: 0 },
                             planned: { income: 0, expense: 0 },
                         },
 
                         {
-                            date: '2026-11-14',
+                            period: '2026-11-14',
                             confirmed: { income: 0, expense: 0 },
                             planned: { income: 0, expense: 50_00 },
                         },
@@ -423,9 +423,9 @@ describe('ViewsService', () => {
 
                 const view = await service.daily(user.id, account.id, period);
 
-                expect(view.days).toHaveLength(1);
-                expect(view.days[0]).toMatchObject({
-                    date: '2026-11-12',
+                expect(view.periods).toHaveLength(1);
+                expect(view.periods[0]).toMatchObject({
+                    period: '2026-11-12',
                     confirmed: { income: 301_00, expense: 40_00 },
                     planned: { income: 5_00, expense: 2_00 },
                 });
@@ -439,15 +439,15 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
-                    days: [
+                    periods: [
                         {
-                            date: '2026-11-12',
+                            period: '2026-11-12',
                             confirmed: { income: 7_00, expense: 40_00 },
                             balance: { confirmed: 967_00, projected: 967_00 },
                         },
 
                         {
-                            date: '2026-11-15',
+                            period: '2026-11-15',
                             confirmed: { income: 0, expense: -40_00 },
                             result: { confirmed: 40_00, projected: 40_00 },
                             balance: { confirmed: 1007_00, projected: 1007_00 },
@@ -466,9 +466,9 @@ describe('ViewsService', () => {
                     to: tomorrow(),
                 });
 
-                expect(view.days).toHaveLength(1);
-                expect(view.days[0]).toMatchObject({
-                    date: '2026-11-12',
+                expect(view.periods).toHaveLength(1);
+                expect(view.periods[0]).toMatchObject({
+                    period: '2026-11-12',
                     planned: { income: 0, expense: 20_00 },
                 });
             });
@@ -483,7 +483,7 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
-                    days: [],
+                    periods: [],
                     opening: {
                         confirmed: 1000_00,
                         projected: 1000_00,
@@ -518,15 +518,15 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
-                    days: [
+                    periods: [
                         {
-                            date: '2026-11-12',
+                            period: '2026-11-12',
                             confirmed: { income: 0, expense: 0 },
                             transfers: { received: 100_00, sent: 25_00 },
                         },
 
                         {
-                            date: '2026-11-13',
+                            period: '2026-11-13',
                             transfers: { received: 0, sent: 5_00 },
                         },
                     ],
@@ -551,21 +551,21 @@ describe('ViewsService', () => {
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
                     opening: { confirmed: 1500_00, projected: 1400_00 },
-                    days: [
+                    periods: [
                         {
-                            date: '2026-11-10',
+                            period: '2026-11-10',
                             result: { confirmed: 300_00, projected: 220_00 },
                             balance: { confirmed: 1800_00, projected: 1620_00 },
                         },
 
                         {
-                            date: '2026-11-12',
+                            period: '2026-11-12',
                             result: { confirmed: -50_00, projected: -40_00 },
                             balance: { confirmed: 1750_00, projected: 1580_00 },
                         },
 
                         {
-                            date: '2026-11-20',
+                            period: '2026-11-20',
                             result: { confirmed: 7_00, projected: 7_00 },
                             balance: { confirmed: 1757_00, projected: 1587_00 },
                         },
@@ -607,15 +607,15 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
-                    days: [
+                    periods: [
                         {
-                            date: '2026-11-12',
+                            period: '2026-11-12',
                             result: { confirmed: 10_00, projected: 10_00 },
                             balance: { confirmed: 1080_00, projected: 1080_00 },
                         },
 
                         {
-                            date: '2026-11-15',
+                            period: '2026-11-15',
                             result: { confirmed: 0, projected: 0 },
                             balance: { confirmed: 1060_00, projected: 1060_00 },
                         },
@@ -633,7 +633,7 @@ describe('ViewsService', () => {
                 const view = await service.daily(user.id, account.id, period);
 
                 expect(view.opening.confirmed).toBe(1003_00);
-                expect(view.days.map((day) => day.date)).toEqual([
+                expect(view.periods.map((day) => day.period)).toEqual([
                     '2026-11-10',
                     '2026-11-30',
                 ]);
@@ -654,7 +654,7 @@ describe('ViewsService', () => {
                 await expect(
                     service.daily(user.id, account.id, period),
                 ).resolves.toMatchObject({
-                    days: [],
+                    periods: [],
                     opening: {
                         confirmed: 1000_00,
                         projected: 1000_00,
@@ -668,7 +668,7 @@ describe('ViewsService', () => {
 
                 const view = await service.daily(user.id, account.id, period);
 
-                expect(view.days.map((day) => day.date)).toEqual([
+                expect(view.periods.map((day) => day.period)).toEqual([
                     '2026-11-11',
                     '2026-11-20',
                 ]);
@@ -690,7 +690,7 @@ describe('ViewsService', () => {
 
                 const view = await service.daily(user.id, account.id, period);
 
-                expect(view.days.map((day) => day.date)).toEqual([
+                expect(view.periods.map((day) => day.period)).toEqual([
                     '2026-11-11',
                     '2026-11-14',
                     '2026-11-18',
@@ -708,7 +708,7 @@ describe('ViewsService', () => {
                     from: period.from,
                     to: period.to,
 
-                    days: [],
+                    periods: [],
                     opening: {
                         confirmed: 1200_00,
                         projected: 1200_00,
