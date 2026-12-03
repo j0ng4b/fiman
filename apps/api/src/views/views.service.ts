@@ -216,13 +216,12 @@ export class ViewsService {
     constructor(@Inject(DATABASE) private readonly db: Database) {}
 
     /**
-     * Daily view of an account: the movements of each day in a period, the
-     * result of the day and the balance at the end of it, confirmed (only
-     * realized) and projected (realized and planned).
+     * Daily view of an account (RN-036): the movements of each day in a period,
+     * by the dates of the money.
      *
      * @param userId - ID of the account owner.
      * @param accountId - ID of the account.
-     * @param query - Period of the view.
+     * @param query - Period of the view, as dates.
      *
      * @returns The opening balance and one entry per day with movements.
      *
@@ -233,6 +232,26 @@ export class ViewsService {
         userId: number,
         accountId: number,
         query: DailyViewQuery,
+    ): Promise<PeriodView> {
+        return this.view(userId, accountId, query);
+    }
+
+    /**
+     * Builds a view.
+     *
+     * @param userId - ID of the account owner.
+     * @param accountId - ID of the account.
+     * @param bounds - First and last period, as the first day of each.
+     *
+     * @returns The opening balance and one entry per period with movements.
+     *
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     */
+    private async view(
+        userId: number,
+        accountId: number,
+        bounds: { from: string; to: string },
     ): Promise<PeriodView> {
         return await this.db.transaction(
             async (tx: DbTransaction) => {
@@ -272,13 +291,13 @@ export class ViewsService {
                         `),
                     })
                     .from(movements)
-                    .where(lt(movements.occurredOn, query.from));
+                    .where(lt(movements.occurredOn, bounds.from));
 
                 if (!before) {
                     throw new Error('Opening balance query returned no row');
                 }
 
-                const days = await tx
+                const rows = await tx
                     .with(movements)
                     .select({
                         period: sql<string>`to_char(${movements.occurredOn}, 'YYYY-MM-DD')`,
@@ -292,8 +311,8 @@ export class ViewsService {
                     .from(movements)
                     .where(
                         and(
-                            gte(movements.occurredOn, query.from),
-                            lte(movements.occurredOn, query.to),
+                            gte(movements.occurredOn, bounds.from),
+                            lte(movements.occurredOn, bounds.to),
                         ),
                     )
                     .groupBy(movements.occurredOn)
@@ -306,11 +325,11 @@ export class ViewsService {
 
                 return {
                     accountId,
-                    from: query.from,
-                    to: query.to,
+                    from: bounds.from,
+                    to: bounds.to,
 
                     opening,
-                    periods: accumulate(opening, days),
+                    periods: accumulate(opening, rows),
                 };
             },
 
