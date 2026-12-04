@@ -309,7 +309,10 @@ export class ViewsService {
         accountId: number,
         query: MonthlyViewQuery,
     ): Promise<PeriodView> {
-        return this.view(userId, accountId, 'month', query);
+        return this.view(userId, accountId, 'month', {
+            from: `${query.from}-01`,
+            to: `${query.to}-01`,
+        });
     }
 
     /**
