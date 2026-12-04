@@ -124,8 +124,10 @@ function movementFields(
  *    there, RN-034), on the accounting month otherwise.
  * 4. Transfers received and 5. sent, on the transfer date (RN-038).
  *
- * Every date is then truncated to the granularity. Canceled transactions appear
- * in none of them (RN-020).
+ * Canceled transactions appear in none of them (RN-020).
+ *
+ * All movement dates are normalized to the start of their respective periods,
+ * according to the view granularity.
  *
  * @param accountId - ID of the account.
  * @param granularity - Granularity of the view.
