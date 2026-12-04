@@ -325,7 +325,7 @@ export class ViewsService {
      * @throws {AccountNotFoundError} - If the account does not exist or does
      *   not belong to the user.
      */
-    async year(
+    async yearly(
         userId: number,
         accountId: number,
         query: YearlyViewQuery,
