@@ -11,8 +11,12 @@ import { DATABASE } from '../database/database.constants.ts';
 import { transactionsTable } from '../transactions/transactions.schema.ts';
 import { transfersTable } from '../transfers/transfers.schema.ts';
 
-import type { Balance, DailyEntry, DailyView } from './views.types.ts';
-import { DailyViewQuery } from './views.dto.ts';
+import type {
+    DailyViewQuery,
+    MonthlyViewQuery,
+    YearlyViewQuery,
+} from './views.dto.ts';
+import type { Balance, PeriodEntry, PeriodView } from './views.types.ts';
 
 type AmountColumn =
     | 'confirmedIncome'
@@ -22,7 +26,15 @@ type AmountColumn =
     | 'transfersReceived'
     | 'transfersSent';
 
-type DayTotals = { date: string } & Record<AmountColumn, number>;
+type PeriodTotals = { period: string } & Record<AmountColumn, number>;
+
+type PeriodGranularity = 'day' | 'month' | 'year';
+
+const PERIOD_FORMAT: Record<PeriodGranularity, string> = {
+    day: 'YYYY-MM-DD',
+    month: 'YYYY-MM',
+    year: 'YYYY',
+};
 
 /** The amount when the transaction has the given type, 0 otherwise. */
 function whenType(type: EntryType, amount: SQLWrapper): SQL<number> {
@@ -35,6 +47,28 @@ function whenType(type: EntryType, amount: SQLWrapper): SQL<number> {
 /** Sum of an expression, as a number. */
 function total(expression: SQLWrapper): SQL<number> {
     return sql<number>`COALESCE(SUM(${expression}), 0)`.mapWith(Number);
+}
+
+/**
+ * Returns the date corresponding to the start of the period containing the
+ * given date, according to the view granularity.
+ *
+ * @param granularity - Granularity of the view.
+ * @param date - Date of the movement.
+ *
+ * @returns The start date of the corresponding period.
+ */
+function startOfPeriod(granularity: PeriodGranularity, date: SQLWrapper) {
+    if (granularity === 'day') {
+        return date;
+    }
+
+    return sql`
+        date_trunc(
+            ${sql.raw(`'${granularity}'`)},
+            ${date}::timestamp
+        )::date
+    `;
 }
 
 /**
@@ -82,26 +116,36 @@ function movementFields(
  * Every movement of an account as one row per event, with the amount in the
  * column that says what it is. The branches follow the rules:
  *
- * 1. Realized transactions, on the realized date, with the realized amount
- *    (RN-036).
- * 2. Reversals, on the reversal date, as a negative adjustment (RN-035).
- * 3. Planned transactions, on the due date; overdue ones stay there (RN-034).
+ * 1. Realized transactions, with the realized amount: on the realized date in the
+ *    daily view (RN-036), on the accounting month otherwise (RN-037).
+ * 2. Reversals, on the reversal date, as a negative adjustment (RN-035 and
+ *    RN-040). The original transaction keeps its own period.
+ * 3. Planned transactions: on the due date in the daily view (overdue ones stay
+ *    there, RN-034), on the accounting month otherwise.
  * 4. Transfers received and 5. sent, on the transfer date (RN-038).
  *
  * Canceled transactions appear in none of them (RN-020).
  *
+ * All movement dates are normalized to the start of their respective periods,
+ * according to the view granularity.
+ *
  * @param accountId - ID of the account.
+ * @param granularity - Granularity of the view.
  *
  * @returns A CTE named `movements`.
  */
-function movementsOf(accountId: number) {
+function movementsOf(accountId: number, granularity: PeriodGranularity) {
     const t = transactionsTable;
     const tf = transfersTable;
     const qb = new QueryBuilder();
 
+    const realizedOn =
+        granularity === 'day' ? t.transactionDate : t.accountingMonth;
+    const plannedOn = granularity === 'day' ? t.dueDate : t.accountingMonth;
+
     const realized = qb
         .select(
-            movementFields(t.transactionDate, {
+            movementFields(startOfPeriod(granularity, realizedOn), {
                 confirmedIncome: whenType('I', t.paidAmount),
                 confirmedExpense: whenType('E', t.paidAmount),
             }),
@@ -111,7 +155,7 @@ function movementsOf(accountId: number) {
 
     const reversals = qb
         .select(
-            movementFields(t.reversalDate, {
+            movementFields(startOfPeriod(granularity, t.reversalDate), {
                 confirmedIncome: whenType('I', sql`-${t.paidAmount}`),
                 confirmedExpense: whenType('E', sql`-${t.paidAmount}`),
             }),
@@ -127,7 +171,7 @@ function movementsOf(accountId: number) {
 
     const planned = qb
         .select(
-            movementFields(t.dueDate, {
+            movementFields(startOfPeriod(granularity, plannedOn), {
                 plannedIncome: whenType('I', t.amount),
                 plannedExpense: whenType('E', t.amount),
             }),
@@ -136,12 +180,20 @@ function movementsOf(accountId: number) {
         .where(and(eq(t.accountId, accountId), eq(t.status, 'P')));
 
     const received = qb
-        .select(movementFields(tf.date, { transfersReceived: tf.amount }))
+        .select(
+            movementFields(startOfPeriod(granularity, tf.date), {
+                transfersReceived: tf.amount,
+            }),
+        )
         .from(tf)
         .where(eq(tf.toAccountId, accountId));
 
     const sent = qb
-        .select(movementFields(tf.date, { transfersSent: tf.amount }))
+        .select(
+            movementFields(startOfPeriod(granularity, tf.date), {
+                transfersSent: tf.amount,
+            }),
+        )
         .from(tf)
         .where(eq(tf.fromAccountId, accountId));
 
@@ -157,21 +209,24 @@ function movementsOf(accountId: number) {
 }
 
 /**
- * Walks the days in order, accumulating the balance from the opening one.
+ * Walks the periods in order, accumulating the balance from the opening one.
  *
- * The result of a day is income minus expense; transfers are not income nor
+ * The result of a period is income minus expense; transfers are not income nor
  * expense, so they only move the balance (RN-039).
  *
- * @param opening - Balance at the end of the day before the first one.
- * @param rows - Totals per day, in chronological order.
+ * @param opening - Balance at the end of the period before the first one.
+ * @param rows - Totals per period, in chronological order.
  *
- * @returns One entry per day, with the balance at the end of it.
+ * @returns One entry per period, with the balance at the end of it.
  */
-function accumulate(opening: Balance, rows: DayTotals[]): DailyEntry[] {
+function accumulate(
+    opening: Balance,
+    rows: readonly PeriodTotals[],
+): PeriodEntry[] {
     let confirmed = opening.confirmed;
     let projected = opening.projected;
 
-    return rows.map((row): DailyEntry => {
+    return rows.map((row): PeriodEntry => {
         const transfers = row.transfersReceived - row.transfersSent;
         const confirmedResult = row.confirmedIncome - row.confirmedExpense;
         const plannedResult =
@@ -181,7 +236,7 @@ function accumulate(opening: Balance, rows: DayTotals[]): DailyEntry[] {
         projected += plannedResult + transfers;
 
         return {
-            date: row.date,
+            period: row.period,
 
             confirmed: {
                 income: row.confirmedIncome,
@@ -216,13 +271,12 @@ export class ViewsService {
     constructor(@Inject(DATABASE) private readonly db: Database) {}
 
     /**
-     * Daily view of an account: the movements of each day in a period, the
-     * result of the day and the balance at the end of it, confirmed (only
-     * realized) and projected (realized and planned).
+     * Daily view of an account (RN-036): the movements of each day in a period,
+     * by the dates of the money.
      *
      * @param userId - ID of the account owner.
      * @param accountId - ID of the account.
-     * @param query - Period of the view.
+     * @param query - Period of the view, as dates.
      *
      * @returns The opening balance and one entry per day with movements.
      *
@@ -233,7 +287,77 @@ export class ViewsService {
         userId: number,
         accountId: number,
         query: DailyViewQuery,
-    ): Promise<DailyView> {
+    ): Promise<PeriodView> {
+        return this.view(userId, accountId, 'day', query);
+    }
+
+    /**
+     * Monthly view of an account (RN-037): the movements of each month in a
+     * period, by accounting month.
+     *
+     * @param userId - ID of the account owner.
+     * @param accountId - ID of the account.
+     * @param query - Period of the view, as `YYYY-MM`.
+     *
+     * @returns The opening balance and one entry per month with movements.
+     *
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     */
+    async monthly(
+        userId: number,
+        accountId: number,
+        query: MonthlyViewQuery,
+    ): Promise<PeriodView> {
+        return this.view(userId, accountId, 'month', {
+            from: `${query.from}-01`,
+            to: `${query.to}-01`,
+        });
+    }
+
+    /**
+     * Yearly view of an account (RN-037): the movements of each year in a
+     * period, by accounting month.
+     *
+     * @param userId - ID of the account owner.
+     * @param accountId - ID of the account.
+     * @param query - Period of the view, as years.
+     *
+     * @returns The opening balance and one entry per year with movements.
+     *
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     */
+    async yearly(
+        userId: number,
+        accountId: number,
+        query: YearlyViewQuery,
+    ): Promise<PeriodView> {
+        return this.view(userId, accountId, 'year', {
+            from: `${query.from}-01-01`,
+            to: `${query.to}-01-01`,
+        });
+    }
+
+    /**
+     * Builds a view at the given granularity.
+     *
+     * @param userId - ID of the account owner.
+     * @param accountId - ID of the account.
+     * @param granularity - Size of the periods.
+     * @param bounds - First and last period, as the first day of each.
+     *
+     * @returns The opening balance and one entry per period with movements.
+     *
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     */
+    private async view(
+        userId: number,
+        accountId: number,
+        granularity: PeriodGranularity,
+        bounds: { from: string; to: string },
+    ): Promise<PeriodView> {
         return await this.db.transaction(
             async (tx: DbTransaction) => {
                 const [account] = await tx
@@ -250,7 +374,7 @@ export class ViewsService {
                     throw new AccountNotFoundError(accountId);
                 }
 
-                const movements = movementsOf(accountId);
+                const movements = movementsOf(accountId, granularity);
 
                 // Everything before the period.
                 const [before] = await tx
@@ -272,16 +396,20 @@ export class ViewsService {
                         `),
                     })
                     .from(movements)
-                    .where(lt(movements.occurredOn, query.from));
+                    .where(lt(movements.occurredOn, bounds.from));
 
                 if (!before) {
                     throw new Error('Opening balance query returned no row');
                 }
 
-                const days = await tx
+                const rows = await tx
                     .with(movements)
                     .select({
-                        date: movements.occurredOn,
+                        period: sql<string>`to_char(
+                            ${movements.occurredOn},
+                            ${PERIOD_FORMAT[granularity]}
+                        )`,
+
                         confirmedIncome: total(movements.confirmedIncome),
                         confirmedExpense: total(movements.confirmedExpense),
                         plannedIncome: total(movements.plannedIncome),
@@ -292,8 +420,8 @@ export class ViewsService {
                     .from(movements)
                     .where(
                         and(
-                            gte(movements.occurredOn, query.from),
-                            lte(movements.occurredOn, query.to),
+                            gte(movements.occurredOn, bounds.from),
+                            lte(movements.occurredOn, bounds.to),
                         ),
                     )
                     .groupBy(movements.occurredOn)
@@ -306,11 +434,11 @@ export class ViewsService {
 
                 return {
                     accountId,
-                    from: query.from,
-                    to: query.to,
+                    from: bounds.from,
+                    to: bounds.to,
 
                     opening,
-                    days: accumulate(opening, days),
+                    periods: accumulate(opening, rows),
                 };
             },
 
