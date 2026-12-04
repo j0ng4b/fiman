@@ -717,4 +717,8 @@ describe('ViewsService', () => {
             });
         });
     });
+
+    describe.todo('monthly', () => {});
+
+    describe.todo('yearly', () => {});
 });
