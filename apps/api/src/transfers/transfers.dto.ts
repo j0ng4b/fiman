@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
     amountSchema,
+    baseListQuerySchema,
     dateSchema,
     descriptionSchema,
     idSchema,
@@ -25,3 +26,9 @@ export const updateTransferSchema = z.strictObject({
     description: descriptionSchema.nullable(),
 });
 export type UpdateTransferDto = z.infer<typeof updateTransferSchema>;
+
+export const listTransfersQuerySchema = baseListQuerySchema.extend({
+    fromAccountId: idSchema.optional(),
+    toAccountId: idSchema.optional(),
+});
+export type ListTransfersQuery = z.infer<typeof listTransfersQuerySchema>;
