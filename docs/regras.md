@@ -1,7 +1,7 @@
 # Regras de negócio
 
 - **Status:** Pronto
-- **Versão:** 2.0
+- **Versão:** 2.1
 - **Última atualização:** 06-12-2026
 
 As regras que o sistema sempre cumpre: o que é válido, como se calcula e o que é
@@ -530,55 +530,55 @@ numeradas quando os requisitos correspondentes entrarem no escopo.
 Regras que deixaram de valer. Cada uma indica a regra que a substitui.
 
 - **RN-001**
-    - RN-043 (lançamento)
-    - RN-044 (transferência)
-    - RN-045 (parcelamento)
-    - A exceção do saldo inicial está em RN-050.
+    - [RN-043](#rn-043) (lançamento)
+    - [RN-044](#rn-044) (transferência)
+    - [RN-045](#rn-045) (parcelamento)
+    - A exceção do saldo inicial está em [RN-050](#rn-050).
 - **RN-002**
-    - RN-046 (conta)
-    - RN-047 (categoria)
+    - [RN-046](#rn-046) (conta)
+    - [RN-047](#rn-047) (categoria)
 - **RN-003**
-    - RN-048 (conta)
-    - RN-049 (categoria)
+    - [RN-048](#rn-048) (conta)
+    - [RN-049](#rn-049) (categoria)
 - **RN-004**
-    - RN-050 (saldo inicial)
-    - RN-051 (data de início)
+    - [RN-050](#rn-050) (saldo inicial)
+    - [RN-051](#rn-051) (data de início)
 - **RN-005**
-    - RN-052 e RN-053 (lançamento)
-    - RN-054 (transferência)
+    - [RN-052](#rn-052) e [RN-053](#rn-053) (lançamento)
+    - [RN-054](#rn-054) (transferência)
 - **RN-012**
-    - RN-055 (Previsto)
-    - RN-056 (Realizado)
+    - [RN-055](#rn-055) (Previsto)
+    - [RN-056](#rn-056) (Realizado)
 - **RN-015**
-    - RN-057 (padrão)
-    - RN-058 (limite)
-    - O efeito nas visões está em RN-069 e RN-070.
+    - [RN-057](#rn-057) (padrão)
+    - [RN-058](#rn-058) (limite)
+    - O efeito nas visões está em [RN-069](#rn-069) e [RN-070](#rn-070).
 - **RN-020**
-    - RN-059 (alteração)
-    - RN-060 (saldos e métricas)
+    - [RN-059](#rn-059) (alteração)
+    - [RN-060](#rn-060) (saldos e métricas)
 - **RN-024**
-    - RN-061 (valor)
-    - RN-062 (percentual)
+    - [RN-061](#rn-061) (valor)
+    - [RN-062](#rn-062) (percentual)
 - **RN-027**
-    - RN-063 (numeração)
-    - RN-064 (parcela como lançamento comum)
+    - [RN-063](#rn-063) (numeração)
+    - [RN-064](#rn-064) (parcela como lançamento comum)
 - **RN-030**
-    - RN-065 (origem diferente)
-    - RN-066 (data padrão)
-    - O efeito no saldo está em RN-033 e RN-034.
+    - [RN-065](#rn-065) (origem diferente)
+    - [RN-066](#rn-066) (data padrão)
+    - O efeito no saldo está em [RN-033](#rn-033) e [RN-034](#rn-034).
 - **RN-035**
-    - RN-067 (saldos)
-    - RN-068 (visão diária)
+    - [RN-067](#rn-067) (saldos)
+    - [RN-068](#rn-068) (visão diária)
 - **RN-037**
-    - RN-069 (visão mensal)
-    - RN-070 (visão anual)
+    - [RN-069](#rn-069) (visão mensal)
+    - [RN-070](#rn-070) (visão anual)
 - **RN-038**
-    - RN-071 (visão diária)
-    - RN-072 (visão mensal)
-    - RN-073 (visão anual)
+    - [RN-071](#rn-071) (visão diária)
+    - [RN-072](#rn-072) (visão mensal)
+    - [RN-073](#rn-073) (visão anual)
 - **RN-039**
-    - RN-074 (mensal)
-    - RN-075 (anual)
+    - [RN-074](#rn-074) (mensal)
+    - [RN-075](#rn-075) (anual)
 - **RN-040**
-    - RN-076 (visão mensal)
-    - RN-077 (visão anual)
+    - [RN-076](#rn-076) (visão mensal)
+    - [RN-077](#rn-077) (visão anual)
