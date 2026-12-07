@@ -1,4 +1,4 @@
-import { IsoDate } from '../common/dates.ts';
+import type { IsoDate } from '../common/dates.ts';
 
 export class TransferNotFoundError extends Error {
     readonly code = 'TRANSFER_NOT_FOUND';

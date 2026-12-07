@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, eq, gte, lte } from 'drizzle-orm';
 
+import type { Account } from '../accounts/accounts.schema.ts';
+import type { Page } from '../common/page.ts';
 import type {
     Database,
     DbExecutor,
@@ -10,25 +12,29 @@ import {
     AccountInactiveError,
     AccountNotFoundError,
 } from '../accounts/accounts.exceptions.ts';
-import { Account, accountsTable } from '../accounts/accounts.schema.ts';
-import { Page } from '../common/page.ts';
+import { accountsTable } from '../accounts/accounts.schema.ts';
+import { BalanceService } from '../balance/balance.service.ts';
 import { DATABASE } from '../database/database.constants.ts';
 
-import {
+import type {
     CreateTransferDto,
     ListTransfersQuery,
     UpdateTransferDto,
 } from './transfers.dto.ts';
+import type { Transfer } from './transfers.schema.ts';
 import {
     TransferBeforeAccountStartError,
     TransferInsufficientBalanceError,
     TransferNotFoundError,
 } from './transfers.exceptions.ts';
-import { Transfer, transfersTable } from './transfers.schema.ts';
+import { transfersTable } from './transfers.schema.ts';
 
 @Injectable()
 export class TransfersService {
-    constructor(@Inject(DATABASE) private readonly db: Database) {}
+    constructor(
+        @Inject(DATABASE) private readonly db: Database,
+        private readonly balanceService: BalanceService,
+    ) {}
 
     /**
      * Retrieves a transfer belonging to the specified user.
@@ -144,7 +150,7 @@ export class TransfersService {
             }
 
             // RN-032
-            const balance = 0; // TODO: calculate balance
+            const balance = await this.balanceService.getCurrent(from, tx);
 
             if (balance < data.amount) {
                 throw new TransferInsufficientBalanceError(
