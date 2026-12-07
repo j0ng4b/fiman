@@ -7,6 +7,7 @@ import type { EntryType } from '../common/dto.ts';
 import type { Database, DbTransaction } from '../database/database.types.ts';
 import { AccountNotFoundError } from '../accounts/accounts.exceptions.ts';
 import { accountsTable } from '../accounts/accounts.schema.ts';
+import { total } from '../common/sql.ts';
 import { DATABASE } from '../database/database.constants.ts';
 import { transactionsTable } from '../transactions/transactions.schema.ts';
 import { transfersTable } from '../transfers/transfers.schema.ts';
@@ -42,11 +43,6 @@ function whenType(type: EntryType, amount: SQLWrapper): SQL<number> {
         WHEN ${transactionsTable.type} = ${type} THEN ${amount}
         ELSE 0
     END`;
-}
-
-/** Sum of an expression, as a number. */
-function total(expression: SQLWrapper): SQL<number> {
-    return sql<number>`COALESCE(SUM(${expression}), 0)`.mapWith(Number);
 }
 
 /**
