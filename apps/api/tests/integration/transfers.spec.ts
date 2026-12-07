@@ -1,13 +1,23 @@
 import type { Pool } from 'pg';
+import { eq } from 'drizzle-orm';
 import { inject } from 'vitest';
 
+import type { Account } from '../../src/accounts/accounts.schema.ts';
 import type { Database } from '../../src/database/database.types.ts';
-import { Account } from '../../src/accounts/accounts.schema.ts';
+import type { Transfer } from '../../src/transfers/transfers.schema.ts';
+import type { User } from '../../src/users/users.schema.ts';
+import {
+    AccountInactiveError,
+    AccountNotFoundError,
+} from '../../src/accounts/accounts.exceptions.ts';
+import { accountsTable } from '../../src/accounts/accounts.schema.ts';
 import { BalanceService } from '../../src/balance/balance.service.ts';
-import { TransferNotFoundError } from '../../src/transfers/transfers.exceptions.ts';
-import { Transfer } from '../../src/transfers/transfers.schema.ts';
+import {
+    TransferInsufficientBalanceError,
+    TransferNotFoundError,
+} from '../../src/transfers/transfers.exceptions.ts';
+import { transfersTable } from '../../src/transfers/transfers.schema.ts';
 import { TransfersService } from '../../src/transfers/transfers.service.ts';
-import { User } from '../../src/users/users.schema.ts';
 
 import { createTestDatabase, resetDatabase } from './helpers/database.ts';
 import {
@@ -15,6 +25,15 @@ import {
     createTransfer,
     createUser,
 } from './helpers/factories.ts';
+
+async function findTransfer(db: Database, id: number): Promise<Transfer> {
+    const [transfer] = await db
+        .select()
+        .from(transfersTable)
+        .where(eq(transfersTable.id, id));
+
+    return transfer;
+}
 
 describe('TransfersService', () => {
     let db: Database;
@@ -318,6 +337,110 @@ describe('TransfersService', () => {
                     offset: 4,
                 });
             });
+        });
+    });
+
+    describe('create', () => {
+        it('creates a new transfer', async () => {
+            const created = await service.create(user.id, {
+                date: '2026-12-10',
+                amount: 100_00,
+                fromAccountId: fromAccount.id,
+                toAccountId: toAccount.id,
+                description: 'Test transfer',
+            });
+
+            expect(created).toMatchObject({
+                userId: user.id,
+
+                date: '2026-12-10',
+                amount: 100_00,
+                fromAccountId: fromAccount.id,
+                toAccountId: toAccount.id,
+                description: 'Test transfer',
+            });
+
+            await expect(findTransfer(db, created.id)).resolves.toEqual(
+                created,
+            );
+        });
+
+        it.for(['source', 'destination'] as const)(
+            'rejects a transfer when the %s account does not exist',
+            async (type) => {
+                await expect(
+                    service.create(user.id, {
+                        date: '2024-11-26',
+                        amount: 10_00,
+                        fromAccountId: type === 'source' ? -1 : fromAccount.id,
+                        toAccountId: type === 'destination' ? -1 : toAccount.id,
+                    }),
+                ).rejects.toThrow(AccountNotFoundError);
+            },
+        );
+
+        it.for(['source', 'destination'] as const)(
+            'rejects a transfer when the %s account does not belongs to user',
+            async (type) => {
+                const otherUser = await createUser(db);
+                const otherAccount = await createAccount(db, otherUser.id);
+
+                await expect(
+                    service.create(user.id, {
+                        date: '2024-11-26',
+                        amount: 10_00,
+
+                        fromAccountId:
+                            type === 'source'
+                                ? otherAccount.id
+                                : fromAccount.id,
+
+                        toAccountId:
+                            type === 'destination'
+                                ? otherAccount.id
+                                : toAccount.id,
+                    }),
+                ).rejects.toThrow(AccountNotFoundError);
+            },
+        );
+
+        it.for(['source', 'destination'] as const)(
+            'rejects a transfer when the %s account is inactive',
+            async (type) => {
+                await db
+                    .update(accountsTable)
+                    .set({ active: false })
+                    .where(
+                        eq(
+                            accountsTable.id,
+                            type === 'source' ? fromAccount.id : toAccount.id,
+                        ),
+                    );
+
+                await expect(
+                    service.create(user.id, {
+                        date: '2024-11-26',
+                        amount: 10_00,
+                        fromAccountId: fromAccount.id,
+                        toAccountId: toAccount.id,
+                    }),
+                ).rejects.toThrow(
+                    new AccountInactiveError(
+                        type === 'source' ? fromAccount.id : toAccount.id,
+                    ),
+                );
+            },
+        );
+
+        it('rejects a transfer when the source account does not have enough balance', async () => {
+            await expect(
+                service.create(user.id, {
+                    date: '2026-11-26',
+                    amount: 10000_00,
+                    fromAccountId: fromAccount.id,
+                    toAccountId: toAccount.id,
+                }),
+            ).rejects.toThrow(TransferInsufficientBalanceError);
         });
     });
 });
