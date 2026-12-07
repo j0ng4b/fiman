@@ -128,14 +128,19 @@ export class TransfersService {
      *   before the source or destination account start date.
      * @throws {TransferInsufficientBalanceError} - If the source account does
      *   not have enough balance.
-     * @throws {AccountInactiveError} - If the source or destination account
+     * @throws {AccountNotFoundError} - If the source or destination account
      *   does not exist or not belongs to the user.
-     * @throws {AccountNotFoundError} - If the source or destination account is
+     * @throws {AccountInactiveError} - If the source or destination account is
      *   inactive.
      */
     async create(userId: number, data: CreateTransferDto): Promise<Transfer> {
         return await this.db.transaction(async (tx: DbTransaction) => {
-            const from = await this.getAccount(tx, userId, data.fromAccountId);
+            const from = await this.getAccount(
+                tx,
+                userId,
+                data.fromAccountId,
+                true,
+            );
             const to = await this.getAccount(tx, userId, data.toAccountId);
 
             // RN-054
@@ -208,12 +213,27 @@ export class TransfersService {
         return updated;
     }
 
+    /**
+     * Resolves an account by its ID.
+     *
+     * @param userId - ID of the transfer owner.
+     * @param accountId - ID of the account to resolve.
+     * @param executor - Database or transaction executor.
+     * @param lock - Whether should lock the account.
+     *
+     * @returns The requested account.
+     *
+     * @throws {AccountNotFoundError} - If the account does not exist or not
+     *   belongs to the user.
+     * @throws {AccountInactiveError} - If the account is inactive.
+     */
     private async getAccount(
         executor: DbExecutor,
         userId: number,
         accountId: number,
+        lock: boolean = false,
     ): Promise<Account> {
-        const [account] = await executor
+        const query = executor
             .select()
             .from(accountsTable)
             .where(
@@ -222,6 +242,8 @@ export class TransfersService {
                     eq(accountsTable.id, accountId),
                 ),
             );
+
+        const [account] = await (lock ? query.for('update') : query);
 
         if (!account) {
             throw new AccountNotFoundError(accountId);

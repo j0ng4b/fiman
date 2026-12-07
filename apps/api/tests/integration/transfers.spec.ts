@@ -13,6 +13,7 @@ import {
 import { accountsTable } from '../../src/accounts/accounts.schema.ts';
 import { BalanceService } from '../../src/balance/balance.service.ts';
 import {
+    TransferBeforeAccountStartError,
     TransferInsufficientBalanceError,
     TransferNotFoundError,
 } from '../../src/transfers/transfers.exceptions.ts';
@@ -52,7 +53,7 @@ describe('TransfersService', () => {
 
     beforeEach(async () => {
         user = await createUser(db);
-        fromAccount = await createAccount(db, user.id);
+        fromAccount = await createAccount(db, user.id, 'From account', 500_00);
         toAccount = await createAccount(db, user.id);
     });
 
@@ -380,7 +381,7 @@ describe('TransfersService', () => {
         );
 
         it.for(['source', 'destination'] as const)(
-            'rejects a transfer when the %s account does not belongs to user',
+            'rejects a transfer when the %s account does not belong to user',
             async (type) => {
                 const otherUser = await createUser(db);
                 const otherAccount = await createAccount(db, otherUser.id);
@@ -432,6 +433,57 @@ describe('TransfersService', () => {
             },
         );
 
+        it.for(['source', 'destination'] as const)(
+            'rejects a transfer dated before the %s account start date',
+            async (type) => {
+                const early = await createAccount(
+                    db,
+                    user.id,
+                    'Early account',
+                    100_00,
+                    '2026-11-10',
+                );
+
+                await expect(
+                    service.create(user.id, {
+                        date: '2026-11-05',
+                        amount: 10_00,
+                        fromAccountId:
+                            type === 'source' ? early.id : fromAccount.id,
+                        toAccountId:
+                            type === 'destination' ? early.id : toAccount.id,
+                    }),
+                ).rejects.toThrow(TransferBeforeAccountStartError);
+            },
+        );
+
+        it('accepts a transfer dated on the start date of both accounts', async () => {
+            const from = await createAccount(
+                db,
+                user.id,
+                'From account',
+                100_00,
+                '2026-11-10',
+            );
+
+            const to = await createAccount(
+                db,
+                user.id,
+                'To account',
+                100_00,
+                '2026-11-10',
+            );
+
+            await expect(
+                service.create(user.id, {
+                    date: '2026-11-10',
+                    amount: 10_00,
+                    fromAccountId: from.id,
+                    toAccountId: to.id,
+                }),
+            ).resolves.toMatchObject({ date: '2026-11-10' });
+        });
+
         it('rejects a transfer when the source account does not have enough balance', async () => {
             await expect(
                 service.create(user.id, {
@@ -441,6 +493,29 @@ describe('TransfersService', () => {
                     toAccountId: toAccount.id,
                 }),
             ).rejects.toThrow(TransferInsufficientBalanceError);
+        });
+
+        it('does not let concurrent transfers overdraw the account', async () => {
+            const results = await Promise.allSettled([
+                service.create(user.id, {
+                    date: '2026-11-10',
+                    amount: 500_00,
+                    fromAccountId: fromAccount.id,
+                    toAccountId: toAccount.id,
+                }),
+
+                service.create(user.id, {
+                    date: '2026-11-10',
+                    amount: 500_00,
+                    fromAccountId: fromAccount.id,
+                    toAccountId: toAccount.id,
+                }),
+            ]);
+
+            expect(results.map((r) => r.status).sort()).toEqual([
+                'fulfilled',
+                'rejected',
+            ]);
         });
     });
 
@@ -479,7 +554,7 @@ describe('TransfersService', () => {
             ).rejects.toThrow(TransferNotFoundError);
         });
 
-        it('rejects update when the transfer does not belongs to the user', async () => {
+        it('rejects update when the transfer does not belong to the user', async () => {
             const other = await createUser(db);
 
             await expect(
