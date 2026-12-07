@@ -443,4 +443,54 @@ describe('TransfersService', () => {
             ).rejects.toThrow(TransferInsufficientBalanceError);
         });
     });
+
+    describe('update', () => {
+        let transfer: Transfer;
+
+        beforeEach(async () => {
+            transfer = await createTransfer(
+                db,
+                user.id,
+                fromAccount.id,
+                toAccount.id,
+            );
+        });
+
+        it('updates the transfer allowed fields', async () => {
+            const updated = await service.update(user.id, transfer.id, {
+                description: 'New description',
+            });
+
+            expect(updated).toEqual({
+                ...transfer,
+                description: 'New description',
+            });
+
+            await expect(findTransfer(db, updated.id)).resolves.toEqual(
+                updated,
+            );
+        });
+
+        it('rejects update when the transfer does not exist', async () => {
+            await expect(
+                service.update(user.id, -1, {
+                    description: 'New description',
+                }),
+            ).rejects.toThrow(TransferNotFoundError);
+        });
+
+        it('rejects update when the transfer does not belongs to the user', async () => {
+            const other = await createUser(db);
+
+            await expect(
+                service.update(other.id, transfer.id, {
+                    description: 'New description',
+                }),
+            ).rejects.toThrow(TransferNotFoundError);
+
+            await expect(findTransfer(db, transfer.id)).resolves.toEqual(
+                transfer,
+            );
+        });
+    });
 });
