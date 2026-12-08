@@ -1,15 +1,14 @@
 import { z } from 'zod';
 
+import { today } from '../common/dates.ts';
 import {
     amountSchema,
+    baseListQuerySchema,
     dateSchema,
     descriptionSchema,
     entryTypeSchema,
     idParamSchema,
     idSchema,
-    INT32_MAX,
-    LIST_LIMIT_DEFAULT,
-    LIST_LIMIT_MAX,
     monthStartSchema,
 } from '../common/dto.ts';
 
@@ -44,7 +43,13 @@ const plannedSchema = baseTransactionSchema.extend({
 const realizedSchema = baseTransactionSchema.extend({
     status: z.literal('C'),
     paidAmount: amountSchema,
-    transactionDate: dateSchema.optional(), // default: today
+
+    // RN-056
+    transactionDate: dateSchema
+        .default(today())
+        .refine((date) => date <= today(), {
+            error: 'The transaction date cannot be in the future',
+        }),
 });
 
 export const createTransactionSchema = z.discriminatedUnion('status', [
@@ -73,31 +78,28 @@ export type UpdateTransactionDto = z.infer<typeof updateTransactionSchema>;
 
 export const realizeTransactionSchema = z.strictObject({
     paidAmount: amountSchema,
-    transactionDate: dateSchema.optional(), // default: today
+
+    // RN-013
+    transactionDate: dateSchema
+        .default(today())
+        .refine((date) => date <= today(), {
+            error: 'The transaction date cannot be in the future',
+        }),
 });
 export type RealizeTransactionDto = z.infer<typeof realizeTransactionSchema>;
 
 export const reverseTransactionSchema = z.strictObject({
-    reversalDate: dateSchema.optional(), // default: today
+    // RN-021
+    reversalDate: dateSchema.default(today()),
 });
 export type ReverseTransactionDto = z.infer<typeof reverseTransactionSchema>;
 
-export const listTransactionsQuerySchema = z
-    .object({
+export const listTransactionsQuerySchema = baseListQuerySchema
+    .extend({
         type: entryTypeSchema.optional(),
         status: transactionStatusSchema.optional(),
 
         dateField: z.enum(TRANSACTION_DATE_FIELDS).default('dueDate'),
-        from: dateSchema.optional(),
-        to: dateSchema.optional(),
-
-        limit: z.coerce
-            .number()
-            .int()
-            .min(1)
-            .max(LIST_LIMIT_MAX)
-            .default(LIST_LIMIT_DEFAULT),
-        offset: z.coerce.number().int().min(0).max(INT32_MAX).default(0),
 
         accountId: idParamSchema.optional(),
         categoryId: idParamSchema.optional(),
