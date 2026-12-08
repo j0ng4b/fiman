@@ -14,6 +14,7 @@ import {
 } from '../accounts/accounts.exceptions.ts';
 import { accountsTable } from '../accounts/accounts.schema.ts';
 import { BalanceService } from '../balance/balance.service.ts';
+import { today } from '../common/dates.ts';
 import { DATABASE } from '../database/database.constants.ts';
 
 import type {
@@ -24,8 +25,10 @@ import type {
 import type { Transfer } from './transfers.schema.ts';
 import {
     TransferBeforeAccountStartError,
+    TransferDateInFutureError,
     TransferInsufficientBalanceError,
     TransferNotFoundError,
+    TransferSameAccountsError,
 } from './transfers.exceptions.ts';
 import { transfersTable } from './transfers.schema.ts';
 
@@ -124,6 +127,10 @@ export class TransfersService {
      *
      * @returns The newly created transfer.
      *
+     * @throws {TransferSameAccountsError} - If the source and destination
+     *   account are equal.
+     * @throws {TransferDateInFutureError} - If the transfers date is in the
+     *   future.
      * @throws {TransferBeforeAccountStartError} - If the transfer date is
      *   before the source or destination account start date.
      * @throws {TransferInsufficientBalanceError} - If the source account does
@@ -134,6 +141,14 @@ export class TransfersService {
      *   inactive.
      */
     async create(userId: number, data: CreateTransferDto): Promise<Transfer> {
+        if (data.fromAccountId == data.toAccountId) {
+            throw new TransferSameAccountsError(data.fromAccountId);
+        }
+
+        if (data.date > today()) {
+            throw new TransferDateInFutureError(data.date);
+        }
+
         return await this.db.transaction(async (tx: DbTransaction) => {
             const from = await this.getAccount(
                 tx,

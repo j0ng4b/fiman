@@ -12,10 +12,13 @@ import {
 } from '../../src/accounts/accounts.exceptions.ts';
 import { accountsTable } from '../../src/accounts/accounts.schema.ts';
 import { BalanceService } from '../../src/balance/balance.service.ts';
+import { tomorrow } from '../../src/common/dates.ts';
 import {
     TransferBeforeAccountStartError,
+    TransferDateInFutureError,
     TransferInsufficientBalanceError,
     TransferNotFoundError,
+    TransferSameAccountsError,
 } from '../../src/transfers/transfers.exceptions.ts';
 import { transfersTable } from '../../src/transfers/transfers.schema.ts';
 import { TransfersService } from '../../src/transfers/transfers.service.ts';
@@ -344,7 +347,7 @@ describe('TransfersService', () => {
     describe('create', () => {
         it('creates a new transfer', async () => {
             const created = await service.create(user.id, {
-                date: '2026-12-10',
+                date: '2026-12-08',
                 amount: 100_00,
                 fromAccountId: fromAccount.id,
                 toAccountId: toAccount.id,
@@ -354,7 +357,7 @@ describe('TransfersService', () => {
             expect(created).toMatchObject({
                 userId: user.id,
 
-                date: '2026-12-10',
+                date: '2026-12-08',
                 amount: 100_00,
                 fromAccountId: fromAccount.id,
                 toAccountId: toAccount.id,
@@ -493,6 +496,28 @@ describe('TransfersService', () => {
                     toAccountId: toAccount.id,
                 }),
             ).rejects.toThrow(TransferInsufficientBalanceError);
+        });
+
+        it('rejects a transfers when the source and destination accounts are equal', async () => {
+            await expect(
+                service.create(user.id, {
+                    date: '2026-12-08',
+                    amount: 10_0,
+                    fromAccountId: fromAccount.id,
+                    toAccountId: fromAccount.id,
+                }),
+            ).rejects.toThrow(TransferSameAccountsError);
+        });
+
+        it('rejects a transfers with date being after today', async () => {
+            await expect(
+                service.create(user.id, {
+                    date: tomorrow(),
+                    amount: 10_0,
+                    fromAccountId: fromAccount.id,
+                    toAccountId: toAccount.id,
+                }),
+            ).rejects.toThrow(TransferDateInFutureError);
         });
 
         it('does not let concurrent transfers overdraw the account', async () => {

@@ -25,6 +25,28 @@ export class TransferBeforeAccountStartError extends Error {
     }
 }
 
+// RN-030
+export class TransferSameAccountsError extends Error {
+    readonly code = 'TRANSFER_SAME_ACCOUNTS';
+
+    constructor(readonly accountId: number) {
+        super(
+            `The source and destination accounts must be different: ${accountId}`,
+        );
+        this.name = TransferSameAccountsError.name;
+    }
+}
+
+// RN-042
+export class TransferDateInFutureError extends Error {
+    readonly code = 'TRANSFER_DATE_IN_FUTURE';
+
+    constructor(readonly date: IsoDate) {
+        super(`Transfer date cannot be in the future: ${date}`);
+        this.name = TransferDateInFutureError.name;
+    }
+}
+
 // RN-032
 export class TransferInsufficientBalanceError extends Error {
     readonly code = 'TRANSFER_INSUFFICIENT_BALANCE';

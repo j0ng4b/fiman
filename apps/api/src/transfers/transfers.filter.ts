@@ -14,11 +14,15 @@ import {
 
 import {
     TransferBeforeAccountStartError,
+    TransferDateInFutureError,
     TransferInsufficientBalanceError,
     TransferNotFoundError,
+    TransferSameAccountsError,
 } from './transfers.exceptions.ts';
 
 const TRANSFER_ERRORS = [
+    TransferDateInFutureError,
+    TransferSameAccountsError,
     TransferNotFoundError,
     TransferInsufficientBalanceError,
     TransferBeforeAccountStartError,
@@ -35,6 +39,8 @@ function toHttpException(error: TransfersError): HttpException {
         case 'TRANSFER_NOT_FOUND':
             return new NotFoundException(error.message, options);
 
+        case 'TRANSFER_DATE_IN_FUTURE':
+        case 'TRANSFER_SAME_ACCOUNTS':
         case 'ACCOUNT_NOT_FOUND':
             return new BadRequestException(error.message, options);
 
