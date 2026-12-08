@@ -30,22 +30,25 @@ import {
     TransactionReversalBeforeRealizedError,
 } from './transactions.exceptions.ts';
 
-type TransactionsError =
-    | TransactionNotFoundError
-    | TransactionNotPlannedError
-    | TransactionNotEditableError
-    | TransactionNotRealizedError
-    | TransactionFieldsImmutableError
-    | TransactionAlreadyReversedError
-    | TransactionDateInFutureError
-    | TransactionReversalBeforeRealizedError
-    | TransactionBeforeAccountStartError
-    | TransactionAccountingMonthAfterDueDateError
-    | TransactionCategoryTypeMismatchError
-    | AccountNotFoundError
-    | AccountInactiveError
-    | CategoryNotFoundError
-    | CategoryInactiveError;
+const TRANSACTION_ERRORS = [
+    TransactionNotFoundError,
+    TransactionNotPlannedError,
+    TransactionNotEditableError,
+    TransactionNotRealizedError,
+    TransactionFieldsImmutableError,
+    TransactionAlreadyReversedError,
+    TransactionDateInFutureError,
+    TransactionReversalBeforeRealizedError,
+    TransactionBeforeAccountStartError,
+    TransactionAccountingMonthAfterDueDateError,
+    TransactionCategoryTypeMismatchError,
+    AccountNotFoundError,
+    AccountInactiveError,
+    CategoryNotFoundError,
+    CategoryInactiveError,
+] as const;
+
+type TransactionsError = InstanceType<(typeof TRANSACTION_ERRORS)[number]>;
 
 function toHttpException(error: TransactionsError): HttpException {
     const options = { errorCode: error.code };
@@ -82,23 +85,7 @@ function toHttpException(error: TransactionsError): HttpException {
     }
 }
 
-@Catch(
-    TransactionNotFoundError,
-    TransactionNotPlannedError,
-    TransactionNotEditableError,
-    TransactionNotRealizedError,
-    TransactionFieldsImmutableError,
-    TransactionAlreadyReversedError,
-    TransactionDateInFutureError,
-    TransactionReversalBeforeRealizedError,
-    TransactionBeforeAccountStartError,
-    TransactionAccountingMonthAfterDueDateError,
-    TransactionCategoryTypeMismatchError,
-    AccountNotFoundError,
-    AccountInactiveError,
-    CategoryNotFoundError,
-    CategoryInactiveError,
-)
+@Catch(...TRANSACTION_ERRORS)
 export class TransactionsExceptionFilter extends BaseExceptionFilter {
     override catch(exception: TransactionsError, host: ArgumentsHost): void {
         super.catch(toHttpException(exception), host);
