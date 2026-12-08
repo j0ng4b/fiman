@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { and, count, eq, gte, isNull, lte, sql } from 'drizzle-orm';
 
 import type { EntryType } from '../common/dto.ts';
@@ -52,8 +52,6 @@ const DATE_COLUMNS = {
 
 @Injectable()
 export class TransactionsService {
-    private readonly logger = new Logger(TransactionsService.name);
-
     constructor(@Inject(DATABASE) private readonly db: Database) {}
 
     /**
@@ -173,7 +171,7 @@ export class TransactionsService {
         const date = today();
         const financials = this.resolveFinancials(data, date);
 
-        // RN-012. The realized date cannot be later than today.
+        // RN-056
         if (
             financials.transactionDate !== null &&
             financials.transactionDate > date
@@ -184,10 +182,11 @@ export class TransactionsService {
             );
         }
 
-        // RN-015. The accounting month defaults to the month of the due date
-        // and cannot be later than it.
+        // RN-057
         const accountingMonth =
             data.accountingMonth ?? firstOfMonth(financials.dueDate);
+
+        // RN-058
         this.assertAccountingMonthNotAfterDueDate(
             accountingMonth,
             financials.dueDate,
@@ -196,31 +195,30 @@ export class TransactionsService {
         return await this.db.transaction(async (tx: DbTransaction) => {
             const account = await this.lockAccount(tx, userId, data.accountId);
 
-            // RN-003. Inactive accounts cannot be used in new records.
+            // RN-048
             if (!account.active) {
                 throw new AccountInactiveError(data.accountId);
             }
 
-            // RN-005. Neither the due date nor the accounting month can precede
-            // the account start date.
+            // RN-052 and RN-053
             this.assertNotBeforeAccountStartDate(
                 account.startDate,
                 financials.dueDate,
                 accountingMonth,
             );
 
-            // RN-009. Without a category, use the default one of the type.
+            // RN-009
             const category =
                 data.categoryId !== undefined
                     ? await this.lockCategory(tx, userId, data.categoryId)
                     : await this.lockDefaultCategory(tx, userId, data.type);
 
-            // RN-003. Inactive categories cannot be used in new records.
+            // RN-049
             if (!category.active) {
                 throw new CategoryInactiveError(category.id);
             }
 
-            // RN-007. The category type must match the transaction type.
+            // RN-007
             if (category.type !== data.type) {
                 throw new TransactionCategoryTypeMismatchError(
                     category.id,
@@ -253,10 +251,11 @@ export class TransactionsService {
     /**
      * Updates a transaction.
      *
-     * A planned transaction can have its description, amount, due date,
-     * accounting month and category changed (RN-017). A realized one accepts
-     * only description and category (RN-018). A canceled one is frozen
-     * (RN-020). The type and the account never change.
+     * - A planned transaction can have its description, amount, due date,
+     *   accounting month and category changed.
+     * - A realized one accepts only description and category.
+     * - A canceled one is frozen.
+     * - The type and the account never change.
      *
      * @param userId - ID of the transaction owner.
      * @param transactionId - ID of the transaction to update.
@@ -301,13 +300,12 @@ export class TransactionsService {
                 throw new TransactionNotFoundError(transactionId);
             }
 
-            // RN-020. Canceled transactions cannot be changed.
+            // RN-059
             if (current.status === 'X') {
                 throw new TransactionNotEditableError(transactionId);
             }
 
-            // RN-018. A realized transaction only accepts description and
-            // category.
+            // RN-018
             if (current.status === 'C') {
                 const forbidden = Object.entries(data)
                     .filter(
@@ -325,14 +323,14 @@ export class TransactionsService {
                 }
             }
 
+            // RN-057
             const dueDate = data.dueDate ?? current.dueDate;
             const accountingMonth = this.resolveAccountingMonth(current, data);
 
-            // RN-015. The accounting month defaults to the month of the due date
-            // and cannot be later than it.
+            // RN-058
             this.assertAccountingMonthNotAfterDueDate(accountingMonth, dueDate);
 
-            // RN-005. The account start date is frozen while the account has
+            // The account start date is frozen while the account has
             // transactions (RN-006) and this one exists, so no lock is needed.
             if (
                 data.dueDate !== undefined ||
@@ -342,6 +340,8 @@ export class TransactionsService {
                     tx,
                     current.accountId,
                 );
+
+                // RN-052 and RN-053
                 this.assertNotBeforeAccountStartDate(
                     startDate,
                     dueDate,
@@ -359,12 +359,12 @@ export class TransactionsService {
                     data.categoryId,
                 );
 
-                // RN-003. The new category must be active.
+                // RN-049
                 if (!category.active) {
                     throw new CategoryInactiveError(category.id);
                 }
 
-                // RN-007. The new category must match the transaction type.
+                // RN-007
                 if (category.type !== current.type) {
                     throw new TransactionCategoryTypeMismatchError(
                         category.id,
@@ -418,7 +418,7 @@ export class TransactionsService {
         const date = today();
         const transactionDate = data.transactionDate ?? date;
 
-        // RN-012. The realized date cannot be later than today.
+        // RN-013
         if (transactionDate > date) {
             throw new TransactionDateInFutureError(
                 'transactionDate',
@@ -429,13 +429,15 @@ export class TransactionsService {
         const { transaction: current, accountStartDate } =
             await this.findWithAccount(userId, transactionId);
 
-        // RN-013. Only planned transactions can be realized.
+        // RN-013
         if (current.status !== 'P') {
             throw new TransactionNotPlannedError(transactionId, 'realize');
         }
 
-        // RN-005. The account start date is frozen while the account has
-        // transactions (RN-006), so reading it here needs no lock.
+        // The account start date is frozen while the account has transactions
+        // (RN-006), so reading it here needs no lock.
+        //
+        // RN-052
         if (transactionDate < accountStartDate) {
             throw new TransactionBeforeAccountStartError(
                 'transactionDate',
@@ -481,7 +483,7 @@ export class TransactionsService {
      * @throws {TransactionNotPlannedError} - If the transaction is not planned.
      */
     async cancel(userId: number, transactionId: number): Promise<Transaction> {
-        // RN-019. Only planned transactions can be canceled.
+        // RN-019
         const [canceled] = await this.db
             .update(transactionsTable)
             .set({ status: 'X', updatedAt: sql`now()` })
@@ -536,9 +538,11 @@ export class TransactionsService {
             );
         }
 
-        // RN-021. Every condition lives in the WHERE, so the write is atomic:
-        // a realized transaction not yet reversed, with the reversal date not
+        // Every condition lives in the WHERE, so the write is atomic: a
+        // realized transaction not yet reversed, with the reversal date not
         // before the realized date.
+        //
+        // RN-021
         const [reversed] = await this.db
             .update(transactionsTable)
             .set({ reversalDate, updatedAt: sql`now()` })
@@ -568,7 +572,7 @@ export class TransactionsService {
      * Resolves the persisted financial fields from the requested status.
      *
      * For a transaction created as realized, the realized amount and date also
-     * become the planned amount and due date (RN-014).
+     * become the planned amount and due date.
      *
      * @param data - Data used to create the transaction.
      * @param today - Current date, used as the default realized date.
@@ -579,6 +583,7 @@ export class TransactionsService {
         if (data.status === 'C') {
             const transactionDate = data.transactionDate ?? today;
 
+            // RN-014
             return {
                 amount: data.paidAmount,
                 dueDate: transactionDate,
@@ -721,7 +726,7 @@ export class TransactionsService {
     }
 
     /**
-     * Determines why a reversal matched no row.
+     * Determines why a reversal matched no row (RN-021).
      *
      * @param userId - ID of the transaction owner.
      * @param transactionId - ID of the transaction that was not reversed.
