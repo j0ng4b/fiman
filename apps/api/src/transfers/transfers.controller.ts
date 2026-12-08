@@ -6,6 +6,7 @@ import {
     Patch,
     Post,
     Query,
+    UseFilters,
 } from '@nestjs/common';
 
 import type { Page } from '../common/page.ts';
@@ -22,9 +23,11 @@ import {
     listTransfersQuerySchema,
     updateTransferSchema,
 } from './transfers.dto.ts';
+import { TransfersExceptionFilter } from './transfers.filter.ts';
 import { TransfersService } from './transfers.service.ts';
 
 @Controller('/users/:userId/transfers')
+@UseFilters(TransfersExceptionFilter)
 export class TransfersController {
     constructor(private readonly transfersService: TransfersService) {}
 
