@@ -53,7 +53,7 @@ export async function createAccount(
     db: Database,
     userId: number,
     name: string = uniqueName('TestAccount'),
-    initialBalance: number = 100,
+    initialBalance: number = 100_00,
     startDate: IsoDate = '2020-01-01',
     active: boolean = true,
 ): Promise<Account> {

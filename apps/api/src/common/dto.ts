@@ -31,3 +31,27 @@ export type EntryType = z.infer<typeof entryTypeSchema>;
 
 export const setActiveSchema = z.object({ active: z.boolean() });
 export type SetActiveDto = z.infer<typeof setActiveSchema>;
+
+export const baseListQuerySchema = z
+    .strictObject({
+        from: dateSchema.optional(),
+        to: dateSchema.optional(),
+
+        limit: z.coerce
+            .number()
+            .int()
+            .min(1)
+            .max(LIST_LIMIT_MAX)
+            .default(LIST_LIMIT_DEFAULT),
+        offset: z.coerce.number().int().min(0).max(INT32_MAX).default(0),
+    })
+    .refine(
+        (query) =>
+            query.from === undefined ||
+            query.to === undefined ||
+            query.from <= query.to,
+        {
+            path: ['to'],
+            error: 'The end date cannot be before the start date',
+        },
+    );
