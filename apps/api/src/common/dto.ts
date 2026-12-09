@@ -32,26 +32,35 @@ export type EntryType = z.infer<typeof entryTypeSchema>;
 export const setActiveSchema = z.object({ active: z.boolean() });
 export type SetActiveDto = z.infer<typeof setActiveSchema>;
 
-export const baseListQuerySchema = z
-    .strictObject({
-        from: dateSchema.optional(),
-        to: dateSchema.optional(),
+export const baseListQuerySchema = z.strictObject({
+    from: dateSchema.optional(),
+    to: dateSchema.optional(),
 
-        limit: z.coerce
-            .number()
-            .int()
-            .min(1)
-            .max(LIST_LIMIT_MAX)
-            .default(LIST_LIMIT_DEFAULT),
-        offset: z.coerce.number().int().min(0).max(INT32_MAX).default(0),
-    })
-    .refine(
-        (query) =>
-            query.from === undefined ||
-            query.to === undefined ||
-            query.from <= query.to,
-        {
-            path: ['to'],
-            error: 'The end date cannot be before the start date',
-        },
-    );
+    limit: z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(LIST_LIMIT_MAX)
+        .default(LIST_LIMIT_DEFAULT),
+    offset: z.coerce.number().int().min(0).max(INT32_MAX).default(0),
+});
+
+/**
+ * Standalone refinement: Zod 4 does not preserve refinements in pick/omit, so
+ * the refinement needs to be extracted to be applied on demand.
+ *
+ * See: https://github.com/colinhacks/zod/issues/5192.
+ */
+export const dateRangeRefinement = z.refine<{
+    from?: z.output<typeof dateSchema>;
+    to?: z.output<typeof dateSchema>;
+}>(
+    (query) =>
+        query.from === undefined ||
+        query.to === undefined ||
+        query.from <= query.to,
+    {
+        path: ['to'],
+        error: 'The end date cannot be before the start date',
+    },
+);

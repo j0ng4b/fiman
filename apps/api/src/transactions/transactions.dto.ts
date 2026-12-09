@@ -4,6 +4,7 @@ import { today } from '../common/dates.ts';
 import {
     amountSchema,
     baseListQuerySchema,
+    dateRangeRefinement,
     dateSchema,
     descriptionSchema,
     entryTypeSchema,
@@ -104,14 +105,5 @@ export const listTransactionsQuerySchema = baseListQuerySchema
         accountId: idParamSchema.optional(),
         categoryId: idParamSchema.optional(),
     })
-    .refine(
-        (query) =>
-            query.from === undefined ||
-            query.to === undefined ||
-            query.from <= query.to,
-        {
-            path: ['to'],
-            error: 'The end date cannot be before the start date',
-        },
-    );
+    .check(dateRangeRefinement);
 export type ListTransactionQuery = z.infer<typeof listTransactionsQuerySchema>;
