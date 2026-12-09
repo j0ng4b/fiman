@@ -81,7 +81,7 @@ export class AccountsService {
      * @throws {InvalidAccountStartDateError} - If the date is in the future.
      */
     async create(userId: number, data: CreateAccountDto): Promise<Account> {
-        // RN-004: the start date defaults to today and can't be in future.
+        // RN-051
         const startDate = data.startDate ?? today();
         this.assertStartDateNotInFuture(startDate);
 
@@ -118,7 +118,7 @@ export class AccountsService {
         data: UpdateAccountDto,
     ): Promise<Account> {
         if (data.startDate !== undefined) {
-            // Start date can't be in future (RN-004).
+            // RN-051
             this.assertStartDateNotInFuture(data.startDate);
         }
 
@@ -142,8 +142,7 @@ export class AccountsService {
                 throw new AccountNotFoundError(accountId);
             }
 
-            // Accounts with movements can't change their startDate and
-            // initialBalance (RN-006).
+            // RN-006
             if (await this.hasMovements(tx, accountId)) {
                 throw new AccountHasMovementsError(accountId);
             }
@@ -181,7 +180,7 @@ export class AccountsService {
                 )
                 .returning();
         } catch (error) {
-            // Accounts with movements can't be deleted (RN-002).
+            // RN-046
             if (isForeignKeyViolation(error)) {
                 throw new AccountInUseError(accountId);
             }
