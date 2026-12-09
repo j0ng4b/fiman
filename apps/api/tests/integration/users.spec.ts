@@ -63,15 +63,69 @@ describe('UsersService', () => {
     });
 
     describe('findAll', () => {
-        it('returns an empty list when there are no users', async () => {
-            await expect(service.findAll()).resolves.toEqual([]);
-        });
-
-        it('returns all users ordered by id', async () => {
+        it('returns all users ordered by ID', async () => {
             const user = await createUser(db);
             const other = await createUser(db);
 
-            await expect(service.findAll()).resolves.toEqual([user, other]);
+            const result = await service.findAll({
+                limit: 10,
+                offset: 0,
+            });
+
+            expect(result).toEqual({
+                items: [user, other],
+                total: 2,
+                limit: 10,
+                offset: 0,
+            });
+        });
+
+        it('returns an empty list when there are no users', async () => {
+            await expect(
+                service.findAll({
+                    limit: 10,
+                    offset: 0,
+                }),
+            ).resolves.toEqual({ items: [], total: 0, limit: 10, offset: 0 });
+        });
+
+        describe('page', () => {
+            it('returns a page of users', async () => {
+                // first
+                await createUser(db);
+
+                const second = await createUser(db);
+                const third = await createUser(db);
+
+                // fourth
+                await createUser(db);
+
+                await expect(
+                    service.findAll({
+                        limit: 2,
+                        offset: 1,
+                    }),
+                ).resolves.toEqual({
+                    items: [second, third],
+                    total: 4,
+                    limit: 2,
+                    offset: 1,
+                });
+            });
+
+            it('returns an empty page when offset exceeds the total', async () => {
+                await createUser(db);
+                await createUser(db);
+
+                await expect(
+                    service.findAll({ limit: 10, offset: 4 }),
+                ).resolves.toEqual({
+                    items: [],
+                    total: 2,
+                    limit: 10,
+                    offset: 4,
+                });
+            });
         });
     });
 
@@ -114,7 +168,9 @@ describe('UsersService', () => {
                 'Category creation failed',
             );
 
-            await expect(service.findAll()).resolves.toEqual([]);
+            await expect(
+                service.findAll({ limit: 1, offset: 0 }),
+            ).resolves.toMatchObject({ items: [] });
         });
     });
 
