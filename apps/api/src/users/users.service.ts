@@ -1,11 +1,16 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 
+import type { Page } from '../common/page.ts';
 import type { Database, DbTransaction } from '../database/database.types.ts';
 import { CategoriesService } from '../categories/categories.service.ts';
 import { DATABASE } from '../database/database.constants.ts';
 
-import type { CreateUserDto, UpdateUserDto } from './users.dto.ts';
+import type {
+    CreateUserDto,
+    ListUserQuery,
+    UpdateUserDto,
+} from './users.dto.ts';
 import type { User } from './users.schema.ts';
 import { UserNotFoundError } from './users.exceptions.ts';
 import { usersTable } from './users.schema.ts';
@@ -42,12 +47,30 @@ export class UsersService {
     }
 
     /**
-     * Retrieve all users.
+     * Retrieves a page of users.
      *
-     * @returns All registered users ordered by id.
+     * @param query - Filters and pagination.
+     *
+     * @returns The requested page, ordered by ID.
      */
-    async findAll(): Promise<User[]> {
-        return await this.db.select().from(usersTable).orderBy(usersTable.id);
+    async findAll(query: ListUserQuery): Promise<Page<User>> {
+        const [items, [counted]] = await Promise.all([
+            this.db
+                .select()
+                .from(usersTable)
+                .limit(query.limit)
+                .offset(query.offset)
+                .orderBy(usersTable.id),
+
+            this.db.select({ total: count() }).from(usersTable),
+        ]);
+
+        return {
+            items,
+            total: counted.total,
+            limit: query.limit,
+            offset: query.offset,
+        } as Page<User>;
     }
 
     /**

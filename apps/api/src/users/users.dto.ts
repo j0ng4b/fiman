@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { nameSchema } from '../common/dto.ts';
+import { baseListQuerySchema, nameSchema } from '../common/dto.ts';
 
 export const createUserSchema = z.object({
     name: nameSchema,
@@ -13,3 +13,9 @@ export const updateUserSchema = createUserSchema
         error: 'At least one field should be provided!',
     });
 export type UpdateUserDto = z.infer<typeof updateUserSchema>;
+
+export const listUserQuerySchema = baseListQuerySchema.omit({
+    from: true,
+    to: true,
+});
+export type ListUserQuery = z.infer<typeof listUserQuerySchema>;

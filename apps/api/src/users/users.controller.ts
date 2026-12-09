@@ -6,13 +6,22 @@ import {
     Param,
     Patch,
     Post,
+    Query,
     UseFilters,
 } from '@nestjs/common';
 
 import { idParamSchema } from '../common/dto.ts';
 
-import type { CreateUserDto, UpdateUserDto } from './users.dto.ts';
-import { createUserSchema, updateUserSchema } from './users.dto.ts';
+import type {
+    CreateUserDto,
+    ListUserQuery,
+    UpdateUserDto,
+} from './users.dto.ts';
+import {
+    createUserSchema,
+    listUserQuerySchema,
+    updateUserSchema,
+} from './users.dto.ts';
 import { UserNotFoundError } from './users.exceptions.ts';
 import { UserExceptionFilter } from './users.filter.ts';
 import { UsersService } from './users.service.ts';
@@ -36,8 +45,10 @@ export class UsersController {
     }
 
     @Get()
-    async findAll() {
-        return await this.usersService.findAll();
+    async findAll(
+        @Query({ schema: listUserQuerySchema }) query: ListUserQuery,
+    ) {
+        return await this.usersService.findAll(query);
     }
 
     @Post()
