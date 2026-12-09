@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, or } from 'drizzle-orm';
 
 import type {
@@ -24,20 +24,18 @@ import { accountsTable } from './accounts.schema.ts';
 
 @Injectable()
 export class AccountsService {
-    private readonly logger = new Logger(AccountsService.name);
-
     constructor(@Inject(DATABASE) private readonly db: Database) {}
 
     /**
      * Find an account by its ID.
      *
-     * @param userId User owner of the account.
-     * @param accountId Account identifier.
+     * @param userId - ID of the account owner.
+     * @param accountId - ID of the account to retrieve.
      *
      * @returns The requested account.
      *
-     * @throws AccountNotFoundError If the account does not exist or does not
-     *   belong to the user.
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
      */
     async findById(userId: number, accountId: number): Promise<Account> {
         const [account] = await this.db
@@ -60,7 +58,7 @@ export class AccountsService {
     /**
      * Retrieve all accounts belonging to a user.
      *
-     * @param userId User owner of the accounts.
+     * @param userId - ID of the accounts owner.
      *
      * @returns All accounts belonging to the user, ordered by ID.
      */
@@ -75,12 +73,12 @@ export class AccountsService {
     /**
      * Create a new account.
      *
-     * @param userId User owner of the account.
-     * @param data Data used to create the account.
+     * @param userId - ID of the user who will own the account.
+     * @param data - Data used to create the account.
      *
      * @returns The newly created account.
      *
-     * @throws InvalidAccountStartDateError If the date is in the future.
+     * @throws {InvalidAccountStartDateError} - If the date is in the future.
      */
     async create(userId: number, data: CreateAccountDto): Promise<Account> {
         // RN-004: the start date defaults to today and can't be in future.
@@ -102,16 +100,17 @@ export class AccountsService {
     /**
      * Update an account.
      *
-     * @param userId User owner of the account.
-     * @param accountId Account identifier.
-     * @param data The data of the account to update.
+     * @param userId - ID of the account owner.
+     * @param accountId - ID  of the account to update.
+     * @param data - Fields to update.
      *
      * @returns The updated account.
      *
-     * @throws AccountNotFoundError If the account does not exist or does not
-     *   belong to the user.
-     * @throws AccountHasMovementsError If the account already has movements.
-     * @throws InvalidAccountStartDateError If the date is in the future.
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     * @throws {AccountHasMovementsError} - If the account already has
+     *   movements.
+     * @throws {InvalidAccountStartDateError} - If the date is in the future.
      */
     async update(
         userId: number,
@@ -158,13 +157,13 @@ export class AccountsService {
      *
      * This action can't be reverted.
      *
-     * @param userId User owner of the account.
-     * @param accountId Account identifier.
+     * @param userId - ID of the account owner.
+     * @param accountId - ID  of the account to be deleted.
      *
-     * @throws AccountNotFoundError If the account does not exist or does not
-     *   belong to the user.
-     * @throws AccountInUseError If the account has associated transactions or
-     *   transfers.
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
+     * @throws {AccountInUseError} - If the account has associated transactions
+     *   or transfers.
      *
      * @see setActive
      */
@@ -201,14 +200,14 @@ export class AccountsService {
      * Accounts can be enabled or disabled at any time, regardless of their
      * movements.
      *
-     * @param userId User owner of the account.
-     * @param accountId Account identifier.
-     * @param active Whether the account should be active.
+     * @param userId - ID of the account owner.
+     * @param accountId - ID  of the account to be modified.
+     * @param active - Whether the account should be active.
      *
-     * @returns The updated account.
+     * @returns The modified account.
      *
-     * @throws AccountNotFoundError If the account does not exist or does not
-     *   belong to the user.
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
      */
     async setActive(
         userId: number,
@@ -236,15 +235,15 @@ export class AccountsService {
     /**
      * Effectively update the account data.
      *
-     * @param executor Database or transaction executor.
-     * @param userId User owner of the account.
-     * @param accountId Account identifier.
-     * @param data The data of the account to update.
+     * @param executor - Database or transaction executor.
+     * @param userId - ID of the account owner.
+     * @param accountId - ID  of the account to apply the updates.
+     * @param data - The data of the account to update.
      *
      * @returns The updated account.
      *
-     * @throws AccountNotFoundError If the account does not exist or does not
-     *   belong to the user.
+     * @throws {AccountNotFoundError} - If the account does not exist or does
+     *   not belong to the user.
      */
     private async applyUpdate(
         executor: DbExecutor,
@@ -274,8 +273,8 @@ export class AccountsService {
      * Whether the account has any movement: a transaction or a transfer, as
      * source or destination.
      *
-     * @param executor Database or transaction executor.
-     * @param accountId Account identifier.
+     * @param executor - Database or transaction executor.
+     * @param accountId - ID of the account to check.
      */
     private async hasMovements(
         executor: DbExecutor,
@@ -308,9 +307,9 @@ export class AccountsService {
     /**
      * Assert whether the start date is in the future.
      *
-     * @param startDate Date to check.
+     * @param startDate - Date to check.
      *
-     * @throws InvalidAccountStartDateError If the date is in the future.
+     * @throws {InvalidAccountStartDateError} - If the date is in the future.
      */
     private assertStartDateNotInFuture(startDate: string): void {
         if (startDate > today()) {
