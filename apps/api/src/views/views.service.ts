@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gte, lt, lte, sql } from 'drizzle-orm';
+import { and, eq, gte, lte, sql } from 'drizzle-orm';
 
 import type { MovementAmountColumn } from '../balance/balance.queries.ts';
 import type { Balance, BalanceGranularity } from '../balance/balance.types.ts';
@@ -8,6 +8,7 @@ import type { Database, DbTransaction } from '../database/database.types.ts';
 import { AccountNotFoundError } from '../accounts/accounts.exceptions.ts';
 import { accountsTable } from '../accounts/accounts.schema.ts';
 import { movementsOf } from '../balance/balance.queries.ts';
+import { BalanceService } from '../balance/balance.service.ts';
 import { total } from '../common/sql.ts';
 import { DATABASE } from '../database/database.constants.ts';
 
@@ -86,7 +87,10 @@ function accumulate(
 
 @Injectable()
 export class ViewsService {
-    constructor(@Inject(DATABASE) private readonly db: Database) {}
+    constructor(
+        @Inject(DATABASE) private readonly db: Database,
+        private readonly balanceService: BalanceService,
+    ) {}
 
     /**
      * Daily view of an account (RN-036): the movements of each day in a period,
@@ -179,7 +183,10 @@ export class ViewsService {
         return await this.db.transaction(
             async (tx: DbTransaction) => {
                 const [account] = await tx
-                    .select({ initialBalance: accountsTable.initialBalance })
+                    .select({
+                        id: accountsTable.id,
+                        initialBalance: accountsTable.initialBalance,
+                    })
                     .from(accountsTable)
                     .where(
                         and(
@@ -193,32 +200,6 @@ export class ViewsService {
                 }
 
                 const movements = movementsOf(accountId, granularity);
-
-                // Everything before the period.
-                const [before] = await tx
-                    .with(movements)
-                    .select({
-                        confirmed: total(sql<number>`
-                              ${movements.confirmedIncome}
-                            + ${movements.transfersReceived}
-                            - ${movements.confirmedExpense}
-                            - ${movements.transfersSent}
-                        `),
-                        projected: total(sql<number>`
-                              ${movements.confirmedIncome}
-                            + ${movements.plannedIncome}
-                            + ${movements.transfersReceived}
-                            - ${movements.confirmedExpense}
-                            - ${movements.plannedExpense}
-                            - ${movements.transfersSent}
-                        `),
-                    })
-                    .from(movements)
-                    .where(lt(movements.occurredOn, bounds.from));
-
-                if (!before) {
-                    throw new Error('Opening balance query returned no row');
-                }
 
                 const rows = await tx
                     .with(movements)
@@ -245,10 +226,12 @@ export class ViewsService {
                     .groupBy(movements.occurredOn)
                     .orderBy(movements.occurredOn);
 
-                const opening: Balance = {
-                    confirmed: account.initialBalance + before.confirmed,
-                    projected: account.initialBalance + before.projected,
-                };
+                const opening = await this.balanceService.getOpening(
+                    account,
+                    granularity,
+                    bounds.from,
+                    tx,
+                );
 
                 return {
                     accountId,
