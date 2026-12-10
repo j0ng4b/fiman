@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 
 import type { Database, DbExecutor } from '../database/database.types.ts';
@@ -21,19 +21,18 @@ import { categoriesTable } from './categories.schema.ts';
 
 @Injectable()
 export class CategoriesService {
-    private readonly logger = new Logger(CategoriesService.name);
-
     constructor(@Inject(DATABASE) private readonly db: Database) {}
 
     /**
      * Find a category by its ID.
      *
-     * @param userId User owner of the category.
-     * @param categoryId Category identifier.
+     * @param userId - ID of the category owner.
+     * @param categoryId - ID of the category to retrieve.
      *
      * @returns The requested category.
      *
-     * @throws CategoryNotFoundError If the category does not exist.
+     * @throws {CategoryNotFoundError} - If the category does not exist or does
+     *   not belong to the user.
      */
     async findById(userId: number, categoryId: number): Promise<Category> {
         const [category] = await this.db
@@ -56,7 +55,7 @@ export class CategoriesService {
     /**
      * Retrieve the categories of a user.
      *
-     * @param userId User owner of the categories.
+     * @param userId - ID of the categories owner.
      *
      * @returns The matching categories, ordered by type (income before expense)
      *   and then by name.
@@ -72,12 +71,12 @@ export class CategoriesService {
     /**
      * Create a category.
      *
-     * @param userId User owner of the category.
-     * @param data Data used to create the category.
+     * @param userId - ID of the user who will own the category.
+     * @param data - Data used to create the category.
      *
      * @returns The newly created category.
      *
-     * @throws CategoryAlreadyExistsError If the user already has a category
+     * @throws {CategoryAlreadyExistsError} - If the user already has a category
      *   with this name and type.
      */
     async create(userId: number, data: CreateCategoryDto): Promise<Category> {
@@ -105,20 +104,21 @@ export class CategoriesService {
      * Update the name and/or the type of a category.
      *
      * The type can only change while nothing references the category: the
-     * composite foreign keys of transactions and installments enforce that.
+     * composite foreign keys of transactions enforce that.
      *
-     * @param userId User owner of the category.
-     * @param categoryId Category identifier.
-     * @param data Data to update.
+     * @param userId - ID of the category owner.
+     * @param categoryId - ID of the category to update.
+     * @param data - Fields to update.
      *
      * @returns The updated category.
      *
-     * @throws CategoryNotFoundError If the category does not exist.
-     * @throws CategoryIsSystemError If it is a system category.
-     * @throws CategoryInUseError If the type changes while the category is
+     * @throws {CategoryNotFoundError} - If the category does not exist or does
+     *   not belong to the user.
+     * @throws {CategoryIsSystemError} - If it is a system category.
+     * @throws {CategoryInUseError} - If the type changes while the category is
      *   referenced by transactions or installments.
-     * @throws CategoryAlreadyExistsError If another category already has the
-     *   resulting name and type.
+     * @throws {CategoryAlreadyExistsError} - If another category already has
+     *   the resulting name and type.
      */
     async update(
         userId: number,
@@ -143,6 +143,7 @@ export class CategoriesService {
                 );
             }
 
+            // RN-008
             // Only the type change can violate a foreign key here.
             if (isForeignKeyViolation(error)) {
                 throw new CategoryInUseError(categoryId);
@@ -161,14 +162,15 @@ export class CategoriesService {
     /**
      * Enable or disable a category.
      *
-     * @param userId User owner of the category.
-     * @param categoryId Category identifier.
-     * @param active Whether the category should be active.
+     * @param userId - ID of the category owner.
+     * @param categoryId - ID of the category to be modified.
+     * @param active - Whether the category should be active.
      *
-     * @returns The updated category.
+     * @returns The modified category.
      *
-     * @throws CategoryNotFoundError If the category does not exist.
-     * @throws CategoryIsSystemError If it is a system category.
+     * @throws {CategoryNotFoundError} - If the category does not exist or does
+     *   not belong to the user.
+     * @throws {CategoryIsSystemError} - If it is a system category.
      */
     async setActive(
         userId: number,
@@ -193,14 +195,17 @@ export class CategoriesService {
     }
 
     /**
-     * Delete a category. This action can't be reverted.
+     * Delete a category.
      *
-     * @param userId User owner of the category.
-     * @param categoryId Category identifier.
+     * This action can't be reverted.
      *
-     * @throws CategoryNotFoundError If the category does not exist.
-     * @throws CategoryIsSystemError If it is a system category.
-     * @throws CategoryInUseError If transactions or installments use it.
+     * @param userId - ID of the category owner.
+     * @param categoryId - ID of the category to be deleted.
+     *
+     * @throws {CategoryNotFoundError} - If the category does not exist or does
+     *   not belong to the user.
+     * @throws {CategoryIsSystemError} - If it is a system category.
+     * @throws {CategoryInUseError} - If transactions or installments use it.
      *
      * @see setActive
      */
@@ -213,6 +218,7 @@ export class CategoriesService {
                 .where(this.modifiable(userId, categoryId))
                 .returning();
         } catch (error) {
+            // RN-047
             if (isForeignKeyViolation(error)) {
                 throw new CategoryInUseError(categoryId);
             }
@@ -231,8 +237,8 @@ export class CategoriesService {
      * Call it with the transaction that creates the user, so both are persisted
      * together or not at all.
      *
-     * @param userId User that receives the categories.
-     * @param executor Database or transaction executor.
+     * @param userId - User that receives the categories.
+     * @param executor - Database or transaction executor.
      */
     async createSystemCategories(
         userId: number,
@@ -279,7 +285,7 @@ export class CategoriesService {
             );
 
         return existing
-            ? new CategoryIsSystemError(categoryId, action)
+            ? new CategoryIsSystemError(categoryId, action) // RN-010
             : new CategoryNotFoundError(categoryId);
     }
 }

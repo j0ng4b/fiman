@@ -141,10 +141,12 @@ export class TransfersService {
      *   inactive.
      */
     async create(userId: number, data: CreateTransferDto): Promise<Transfer> {
+        // RN-065
         if (data.fromAccountId == data.toAccountId) {
             throw new TransferSameAccountsError(data.fromAccountId);
         }
 
+        // RN-042
         if (data.date > today()) {
             throw new TransferDateInFutureError(data.date);
         }

@@ -101,7 +101,7 @@ export class AccountsService {
      * Update an account.
      *
      * @param userId - ID of the account owner.
-     * @param accountId - ID  of the account to update.
+     * @param accountId - ID of the account to update.
      * @param data - Fields to update.
      *
      * @returns The updated account.
