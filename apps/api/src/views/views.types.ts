@@ -1,9 +1,5 @@
+import type { Balance } from '../balance/balance.types.ts';
 import type { IsoDate } from '../common/dates.ts';
-
-export type Balance = {
-    confirmed: number;
-    projected: number;
-};
 
 export type PeriodEntry = {
     // Formats:
