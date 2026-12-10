@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { IsoDate } from './dates.ts';
+
 export const INT32_MAX = 2_147_483_647;
 
 // Used when listing
@@ -12,7 +14,7 @@ export const idParamSchema = z.coerce.number().pipe(idSchema);
 
 export const amountSchema = z.int32().positive();
 
-export const dateSchema = z.iso.date();
+export const dateSchema = z.iso.date().transform((value) => value as IsoDate);
 
 export const monthStartSchema = z.iso
     .date()
