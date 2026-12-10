@@ -8,6 +8,7 @@ import type { EntryType } from '../../src/common/dto.ts';
 import type { Database } from '../../src/database/database.types.ts';
 import type { User } from '../../src/users/users.schema.ts';
 import { AccountNotFoundError } from '../../src/accounts/accounts.exceptions.ts';
+import { BalanceService } from '../../src/balance/balance.service.ts';
 import { today, tomorrow, yesterday } from '../../src/common/dates.ts';
 import { transactionsTable } from '../../src/transactions/transactions.schema.ts';
 import { ViewsService } from '../../src/views/views.service.ts';
@@ -29,7 +30,7 @@ describe('ViewsService', () => {
 
     beforeAll(() => {
         ({ db, pool } = createTestDatabase(inject('databaseUrl')));
-        service = new ViewsService(db);
+        service = new ViewsService(db, new BalanceService(db));
     });
 
     afterAll(async () => {
