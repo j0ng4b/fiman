@@ -4,12 +4,12 @@ import { inject } from 'vitest';
 
 import type { Account } from '../../src/accounts/accounts.schema.ts';
 import type { Category } from '../../src/categories/categories.schema.ts';
-import type { IsoDate } from '../../src/common/dates.ts';
 import type { EntryType } from '../../src/common/dto.ts';
 import type { Database } from '../../src/database/database.types.ts';
 import type { Transaction } from '../../src/transactions/transactions.schema.ts';
 import type { User } from '../../src/users/users.schema.ts';
 import { BalanceService } from '../../src/balance/balance.service.ts';
+import { firstOfMonth, type IsoDate } from '../../src/common/dates.ts';
 import { transactionsTable } from '../../src/transactions/transactions.schema.ts';
 
 import { createTestDatabase, resetDatabase } from './helpers/database.ts';
@@ -27,9 +27,9 @@ const YESTERDAY = '2026-12-09';
 const TODAY = '2026-12-10';
 const TOMORROW = '2026-12-11';
 
-type RealizedOptions = { on?: Account };
-type PlannedOptions = { on?: Account };
-type Patch = { reversalDate?: IsoDate };
+type RealizedOptions = { due?: IsoDate; on?: Account };
+type PlannedOptions = { month?: IsoDate; on?: Account };
+type Patch = { reversalDate?: IsoDate; accountingMonth?: IsoDate };
 
 describe('BalanceService', () => {
     let db: Database;
@@ -79,7 +79,7 @@ describe('BalanceService', () => {
         type: EntryType,
         amount: number,
         date: IsoDate,
-        { on = account }: RealizedOptions = {},
+        { due = date, on = account }: RealizedOptions = {},
     ) {
         return createRealizedTransaction(
             db,
@@ -90,6 +90,7 @@ describe('BalanceService', () => {
             amount,
             amount,
             date,
+            due,
         );
     }
 
@@ -97,7 +98,7 @@ describe('BalanceService', () => {
         type: EntryType,
         amount: number,
         due: IsoDate,
-        { on = account }: PlannedOptions = {},
+        { month = firstOfMonth(due), on = account }: PlannedOptions = {},
     ) {
         return createPlannedTransaction(
             db,
@@ -108,6 +109,7 @@ describe('BalanceService', () => {
             amount,
             due,
             undefined,
+            month,
         );
     }
 
@@ -210,26 +212,157 @@ describe('BalanceService', () => {
     });
 
     describe('getOpening', () => {
-        it.todo('returns confirmed and planned balance until before of the date', async () => {});
+        it('returns confirmed and planned balance until before of the date', async () => {
+            await realized('I', 500_00, '2026-12-01');
+            await realized('E', 100_00, '2026-12-02');
 
-        it.todo('excludes the movements on the date itself', async () => {});
+            await transferIn(200_00, '2026-12-03');
+            await transferOut(50_00, '2026-12-04');
+
+            await planned('I', 300_00, '2026-12-05');
+            await planned('E', 80_00, '2026-12-06');
+
+            await expect(
+                service.getOpening(account, 'day', '2026-12-10'),
+            ).resolves.toEqual({
+                confirmed: 1_550_00,
+                projected: 1_770_00,
+            });
+        });
+
+        it('excludes the movements on the date itself', async () => {
+            await realized('I', 100_00, YESTERDAY);
+
+            await realized('I', 500_00, TODAY);
+            await planned('E', 70_00, TODAY);
+            await transferIn(200_00, TODAY);
+
+            await expect(
+                service.getOpening(account, 'day', TODAY),
+            ).resolves.toEqual({
+                confirmed: 1_100_00,
+                projected: 1_100_00,
+            });
+        });
 
         describe('daily granularity', () => {
-            it.todo('places realized transactions on the realized date and planned ones on the due date', async () => {});
+            it('places realized transactions on the realized date and planned ones on the due date', async () => {
+                // paid before the date, due after it: counts
+                await realized('I', 100_00, '2026-12-05', {
+                    due: '2026-12-20',
+                });
+
+                // paid on the date, due before it: does not count
+                await realized('I', 200_00, TODAY, { due: '2026-12-01' });
+
+                // planned: only the one due before the date counts
+                await planned('E', 40_00, '2026-12-05');
+                await planned('E', 70_00, '2026-12-12');
+
+                await expect(
+                    service.getOpening(account, 'day', TODAY),
+                ).resolves.toEqual({
+                    confirmed: 1_100_00,
+                    projected: 1_060_00,
+                });
+            });
         });
 
         describe('monthly granularity', () => {
-            it.todo('places transactions on the accounting month, not on the realized or due date', async () => {});
+            it('places transactions on the accounting month, not on the realized or due date', async () => {
+                // paid in October, accounting month September: counts
+                const late = await realized('I', 300_00, '2026-10-05');
+                await patch(late, { accountingMonth: '2026-09-01' });
 
-            it.todo('places transfers on the month of the transfer date', async () => {});
+                // paid in September, accounting month October: does not count
+                await realized('E', 100_00, '2026-09-28', {
+                    due: '2026-10-05',
+                });
 
-            it.todo('keeps the original on its accounting month and the reversal on the month of the reversal date', async () => {});
+                // planned due in October, accounting month September: counts
+                await planned('I', 50_00, '2026-10-10', {
+                    month: '2026-09-01',
+                });
+
+                await expect(
+                    service.getOpening(account, 'month', '2026-10-01'),
+                ).resolves.toEqual({
+                    confirmed: 1_300_00,
+                    projected: 1_350_00,
+                });
+            });
+
+            it('places transfers on the month of the transfer date', async () => {
+                await transferIn(200_00, '2026-09-30');
+                await transferOut(80_00, '2026-10-01');
+
+                await expect(
+                    service.getOpening(account, 'month', '2026-10-01'),
+                ).resolves.toEqual({
+                    confirmed: 1_200_00,
+                    projected: 1_200_00,
+                });
+            });
+
+            it('keeps the original on its accounting month and the reversal on the month of the reversal date', async () => {
+                const reversed = await realized('E', 100_00, '2026-09-10');
+                await patch(reversed, { reversalDate: '2026-10-05' });
+
+                // October: the expense is already in, the reversal is not
+                await expect(
+                    service.getOpening(account, 'month', '2026-10-01'),
+                ).resolves.toEqual({
+                    confirmed: 900_00,
+                    projected: 900_00,
+                });
+
+                // November: both are in
+                await expect(
+                    service.getOpening(account, 'month', '2026-11-01'),
+                ).resolves.toEqual({
+                    confirmed: 1_000_00,
+                    projected: 1_000_00,
+                });
+            });
         });
 
         describe('yearly granularity', () => {
-            it.todo('places transactions on the year of the accounting month', async () => {});
+            it('places transactions on the year of the accounting month', async () => {
+                // paid in 2026, accounting month December 2025: counts
+                const late = await realized('I', 300_00, '2026-01-10');
+                await patch(late, { accountingMonth: '2025-12-01' });
 
-            it.todo('places the reversal on the year of the reversal date', async () => {});
+                // paid in 2025, accounting month January 2026: does not count
+                await realized('E', 100_00, '2025-12-28', {
+                    due: '2026-01-05',
+                });
+
+                await expect(
+                    service.getOpening(account, 'year', '2026-01-01'),
+                ).resolves.toEqual({
+                    confirmed: 1_300_00,
+                    projected: 1_300_00,
+                });
+            });
+
+            it('places the reversal on the year of the reversal date', async () => {
+                const reversed = await realized('E', 100_00, '2025-12-20');
+                await patch(reversed, { reversalDate: '2026-01-05' });
+
+                await expect(
+                    service.getOpening(account, 'year', '2026-01-01'),
+                ).resolves.toEqual({
+                    confirmed: 900_00,
+                    projected: 900_00,
+                });
+
+                await expect(
+                    service.getOpening(account, 'year', '2027-01-01'),
+                ).resolves.toEqual({
+                    confirmed: 1_000_00,
+                    projected: 1_000_00,
+                });
+            });
         });
     });
 });
