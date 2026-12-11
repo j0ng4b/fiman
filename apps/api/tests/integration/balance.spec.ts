@@ -15,6 +15,7 @@ import { transactionsTable } from '../../src/transactions/transactions.schema.ts
 import { createTestDatabase, resetDatabase } from './helpers/database.ts';
 import {
     createAccount,
+    createCanceledTransaction,
     createCategory,
     createPlannedTransaction,
     createRealizedTransaction,
@@ -26,6 +27,8 @@ const YESTERDAY = '2026-12-09';
 const TODAY = '2026-12-10';
 const TOMORROW = '2026-12-11';
 
+type RealizedOptions = { on?: Account };
+type PlannedOptions = { on?: Account };
 type Patch = { reversalDate?: IsoDate };
 
 describe('BalanceService', () => {
@@ -72,11 +75,16 @@ describe('BalanceService', () => {
     const transferOut = (amount: number, date: IsoDate) =>
         createTransfer(db, user.id, account.id, other.id, amount, date);
 
-    async function realized(type: EntryType, amount: number, date: IsoDate) {
+    async function realized(
+        type: EntryType,
+        amount: number,
+        date: IsoDate,
+        { on = account }: RealizedOptions = {},
+    ) {
         return createRealizedTransaction(
             db,
             user.id,
-            account.id,
+            on.id,
             categoryOf(type).id,
             type,
             amount,
@@ -85,11 +93,16 @@ describe('BalanceService', () => {
         );
     }
 
-    async function planned(type: EntryType, amount: number, due: IsoDate) {
+    async function planned(
+        type: EntryType,
+        amount: number,
+        due: IsoDate,
+        { on = account }: PlannedOptions = {},
+    ) {
         return createPlannedTransaction(
             db,
             user.id,
-            account.id,
+            on.id,
             categoryOf(type).id,
             type,
             amount,
@@ -147,11 +160,53 @@ describe('BalanceService', () => {
     });
 
     describe('getProjected', () => {
-        it.todo('includes planned transactions due on the date and excludes those due the day after', async () => {});
+        it('includes planned transactions due on the date and excludes those due the day after', async () => {
+            await planned('I', 400_00, '2026-12-15');
+            await planned('E', 150_00, '2026-12-15');
+            await planned('I', 999_00, '2026-12-16'); // excluded
 
-        it.todo('ignores canceled transactions', async () => {});
+            await expect(
+                service.getProjected(account, '2026-12-15'),
+            ).resolves.toBe(1_250_00);
+        });
 
-        it.todo('ignores movements of other accounts: transactions, planned ones and transfers', async () => {});
+        it('ignores canceled transactions', async () => {
+            await createCanceledTransaction(
+                db,
+                user.id,
+                account.id,
+                expense.id,
+                'E',
+            );
+
+            await planned('I', 200_00, '2026-12-20');
+
+            await expect(
+                service.getProjected(account, '2026-12-31'),
+            ).resolves.toBe(1_200_00);
+        });
+
+        it('ignores movements of other accounts: transactions, planned ones and transfers', async () => {
+            const third = await createAccount(db, user.id);
+
+            await realized('I', 700_00, '2026-12-01', { on: other });
+
+            await planned('E', 300_00, '2026-12-12', { on: other });
+            await planned('I', 50_00, '2026-12-20');
+
+            await createTransfer(
+                db,
+                user.id,
+                other.id,
+                third.id,
+                100_00,
+                '2026-12-02',
+            );
+
+            await expect(
+                service.getProjected(account, '2026-12-31'),
+            ).resolves.toBe(1_050_00);
+        });
     });
 
     describe('getOpening', () => {
