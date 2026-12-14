@@ -94,6 +94,14 @@ vencimento (assim se reserva em um mês uma despesa que vence no seguinte).
 
 **Em código:** `accounting_month`.
 
+### Mês de apuração
+
+Mês em que um lançamento conta nas visões mensal e anual e no saldo acumulado.
+Para um Previsto, é o mês de competência. Para um Realizado, é o menor entre o
+mês de competência e o mês da data realizada.
+
+Em código: `effective_month`, calculado.
+
 ### Categoria
 
 Classificação do lançamento (Moradia, Salário...). Tem tipo receita ou despesa.
