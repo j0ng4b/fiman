@@ -95,10 +95,10 @@ function movementFields(
  * column that says what it is. The branches follow the rules:
  *
  * 1. Realized transactions, with the realized amount: on the realized date in the
- *    daily view (RN-036), on the accounting month in the monthly and yearly
- *    views (RN-069 and RN-070).
+ *    daily view (RN-036), on the accounting month, or on the month of the
+ *    realized date when paid earlier (RN-078 and RN-079).
  * 2. Reversals, on the reversal date, as a negative adjustment (RN-067, RN-068,
- *    RN-076 and RN-077). The original transaction keeps its own period.
+ *    RN-082 and RN-083). The original transaction keeps its own period.
  * 3. Planned transactions: on the due date in the daily view (overdue ones stay
  *    there, RN-034), on the accounting month otherwise.
  * 4. Transfers received and 5. sent, on the transfer date (RN-071, RN-072 and
@@ -123,7 +123,12 @@ export function movementsOf(
     const qb = new QueryBuilder();
 
     const realizedOn =
-        granularity === 'day' ? t.transactionDate : t.accountingMonth;
+        granularity === 'day'
+            ? t.transactionDate
+            : sql`LEAST(
+                date_trunc('month', ${t.transactionDate})::date,
+                ${t.accountingMonth}
+            )`;
     const plannedOn = granularity === 'day' ? t.dueDate : t.accountingMonth;
 
     const realized = qb
