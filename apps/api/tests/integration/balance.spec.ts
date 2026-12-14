@@ -269,17 +269,12 @@ describe('BalanceService', () => {
         });
 
         describe('monthly granularity', () => {
-            it('places transactions on the accounting month, not on the realized or due date', async () => {
-                // paid in October, accounting month September: counts
+            it('places a transaction paid after its accounting month on the accounting month', async () => {
+                // paid in October, accounting month September
                 const late = await realized('I', 300_00, '2026-10-05');
                 await patch(late, { accountingMonth: '2026-09-01' });
 
-                // paid in September, accounting month October: does not count
-                await realized('E', 100_00, '2026-09-28', {
-                    due: '2026-10-05',
-                });
-
-                // planned due in October, accounting month September: counts
+                // planned due in October, accounting month September
                 await planned('I', 50_00, '2026-10-10', {
                     month: '2026-09-01',
                 });
@@ -289,6 +284,20 @@ describe('BalanceService', () => {
                 ).resolves.toEqual({
                     confirmed: 1_300_00,
                     projected: 1_350_00,
+                });
+            });
+
+            it('places a transaction paid before its accounting month on the month it was paid', async () => {
+                // paid in September, accounting month October
+                await realized('E', 100_00, '2026-09-28', {
+                    due: '2026-10-05',
+                });
+
+                await expect(
+                    service.getOpening(account, 'month', '2026-10-01'),
+                ).resolves.toEqual({
+                    confirmed: 900_00,
+                    projected: 900_00,
                 });
             });
 
@@ -327,15 +336,10 @@ describe('BalanceService', () => {
         });
 
         describe('yearly granularity', () => {
-            it('places transactions on the year of the accounting month', async () => {
-                // paid in 2026, accounting month December 2025: counts
+            it('places a transaction paid after the year of its accounting month on that year', async () => {
+                // paid in 2026, accounting month December 2025
                 const late = await realized('I', 300_00, '2026-01-10');
                 await patch(late, { accountingMonth: '2025-12-01' });
-
-                // paid in 2025, accounting month January 2026: does not count
-                await realized('E', 100_00, '2025-12-28', {
-                    due: '2026-01-05',
-                });
 
                 await expect(
                     service.getOpening(account, 'year', '2026-01-01'),
@@ -343,6 +347,17 @@ describe('BalanceService', () => {
                     confirmed: 1_300_00,
                     projected: 1_300_00,
                 });
+            });
+
+            it('places a transaction paid before the year of its accounting month on the year it was paid', async () => {
+                // paid on 2025-12-28, accounting month January 2026
+                await realized('E', 100_00, '2025-12-28', {
+                    due: '2026-01-05',
+                });
+
+                await expect(
+                    service.getOpening(account, 'year', '2026-01-01'),
+                ).resolves.toEqual({ confirmed: 900_00, projected: 900_00 });
             });
 
             it('places the reversal on the year of the reversal date', async () => {
