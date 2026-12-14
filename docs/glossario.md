@@ -204,7 +204,7 @@ Dia a dia, pela **data do dinheiro** (data realizada ou data prevista).
 
 ### Visão mensal e anual
 
-Por período, pelo **mês de competência**.
+Por período, pelo **mês de apuração**.
 
 **Em código:** `monthly`, `yearly`.
 
