@@ -1,8 +1,8 @@
 # Regras de negócio
 
 - **Status:** Pronto
-- **Versão:** 2.1
-- **Última atualização:** 06-12-2026
+- **Versão:** 2.2
+- **Última atualização:** 14-12-2026
 
 As regras que o sistema sempre cumpre: o que é válido, como se calcula e o que é
 proibido. Os termos estão no [glossário](glossario.md); o que o sistema faz, em
@@ -395,25 +395,25 @@ competência.
 Na visão diária, um Realizado estornado conta normalmente até o dia anterior à
 data do estorno e deixa de contar a partir dela.
 
-### RN-069
+### RN-078
 
 **Tipo:** Cálculo
 
-**Visão mensal:** lançamentos agrupados pelo mês e ano do mês de competência,
-realizados com o valor realizado e previstos com o valor previsto. Um lançamento
-com competência anterior ao mês da data prevista conta no mês de competência,
-mesmo vencendo depois.
+**Visão mensal:** lançamentos agrupados pelo mês e ano do mês de apuração,
+Realizados com o valor realizado e Previstos com o valor previsto. Um lançamento
+com competência anterior ao mês da data prevista conta no mês de apuração, mesmo
+vencendo depois.
 
-**Exemplo (visão diária e mensal).** Fatura de 400,00, data prevista 02/10/2026,
-mês de competência 09/2026.
+**Exemplo (visão mensal).** Fatura de 400,00, data prevista 05/11/2026, mês de
+competência 11/2026.
 
 - **Antes do pagamento**
-    - Visão diária: 02/10 — despesa prevista de 400.
-    - Visão mensal: setembro — despesa prevista de 400.
-- **Paga em 03/10 com 400,00**
-    - Visão diária: 03/10 — despesa realizada de 400.
-    - Visão mensal: setembro — despesa realizada de 400.
-- **Outubro**
+    - Visão diária: 05/11 — despesa prevista de 400.
+    - Visão mensal: novembro — despesa prevista de 400.
+- **Paga em 28/10 com 400,00**
+    - Visão diária: 28/10 — despesa realizada de 400.
+    - Visão mensal: outubro — despesa realizada de 400.
+- **Novembro**
     - Visão diária: sem relação com a fatura.
     - Visão mensal: sem a fatura.
 
@@ -425,23 +425,36 @@ Na visão mensal, as transferências aparecem no mês da data da transferência,
 conta, em colunas próprias (recebidas e enviadas), pois não têm mês de
 competência.
 
-### RN-076
+### RN-082
 
 **Tipo:** Cálculo
 
-Na visão mensal, o estorno de um lançamento é exibido no mês e ano da **data do
-estorno**, como um lançamento de ajuste que anula o impacto no período em que o
-dinheiro retornou, sem alterar retroativamente a exibição do mês de competência
+Na visão mensal, o estorno de um lançamento é exibido no mês e ano da data do
+estorno, como um lançamento de ajuste que anula o impacto no período em que o
+dinheiro retornou, sem alterar retroativamente a exibição do mês de apuração
 original.
 
-### RN-070
+### RN-079
 
 **Tipo:** Cálculo
 
-**Visão anual:** lançamentos agrupados pelo ano do mês de competência, realizados
-com o valor realizado e previstos com o valor previsto. Um lançamento com
-competência anterior ao mês da data prevista conta no ano da competência, mesmo
-vencendo depois.
+**Visão anual:** lançamentos agrupados pelo ano do mês de apuração, Realizados
+com o valor realizado e Previstos com o valor previsto. Um lançamento com
+competência anterior ao mês da data prevista conta no ano do mês de apuração,
+mesmo vencendo depois.
+
+**Exemplo (visão anual).** Fatura de 400,00, data prevista 05/01/2027, mês de
+competência 01/2027.
+
+- **Antes do pagamento**
+    - Visão diária: 05/01/2027 — despesa prevista de 400.
+    - Visão anual: 2027 — despesa prevista de 400.
+- **Paga em 28/12/2026 com 400,00**
+    - Visão diária: 28/12/2026 — despesa realizada de 400.
+    - Visão anual: 2026 — despesa realizada de 400.
+- **2027**
+    - Visão diária: sem relação com a fatura.
+    - Visão anual: sem a fatura.
 
 ### RN-073
 
@@ -451,13 +464,13 @@ Na visão anual, as transferências aparecem no ano da data da transferência, p
 conta, em colunas próprias (recebidas e enviadas), pois não têm mês de
 competência.
 
-### RN-077
+### RN-083
 
 **Tipo:** Cálculo
 
 Na visão anual, o estorno de um lançamento é exibido no ano da **data do
 estorno**, como um lançamento de ajuste que anula o impacto no período em que o
-dinheiro retornou, sem alterar retroativamente a exibição do ano de competência
+dinheiro retornou, sem alterar retroativamente a exibição do ano de apuração
 original.
 
 ### RN-033
@@ -485,23 +498,23 @@ sua data prevista.
 Nos saldos (atual e projetado), um Realizado estornado conta normalmente até o
 dia anterior à data do estorno e deixa de contar a partir dela.
 
-### RN-074
+### RN-080
 
 **Tipo:** Cálculo
 
 **Saldo acumulado mensal** = saldo inicial + resultados dos meses até o mês
-exibido (pelo mês de competência) + transferências recebidas - enviadas até o
-fim do mês exibido (pelo mês da data da transferência). Existe a versão
-confirmada (só Realizados) e a projetada (Realizados e Previstos).
+exibido (pelo mês de apuração) + transferências recebidas - enviadas até o fim
+do mês exibido (pelo mês da data da transferência). Existe a versão confirmada
+(só Realizados) e a projetada (Realizados e Previstos).
 
-### RN-075
+### RN-081
 
 **Tipo:** Cálculo
 
 **Saldo acumulado anual** = saldo inicial + resultados dos anos até o ano exibido
-(pelo ano do mês de competência) + transferências recebidas - enviadas até o fim
-do ano exibido (pelo ano da data da transferência). Existe a versão confirmada
-(só Realizados) e a projetada (Realizados e Previstos).
+(pelo ano do mês de apuração) + transferências recebidas - enviadas até o fim do
+ano exibido (pelo ano da data da transferência). Existe a versão confirmada (só
+Realizados) e a projetada (Realizados e Previstos).
 
 ### RN-060
 
@@ -582,3 +595,15 @@ Regras que deixaram de valer. Cada uma indica a regra que a substitui.
 - **RN-040**
     - [RN-076](#rn-076) (visão mensal)
     - [RN-077](#rn-077) (visão anual)
+- **RN-069**
+    - [RN-078](#rn-078) (visão mensal)
+- **RN-070**
+    - [RN-079](#rn-079) (visão anual)
+- **RN-074**
+    - [RN-080](#rn-080) (saldo acumulado mensal)
+- **RN-075**
+    - [RN-081](#rn-081) (saldo acumulado anual)
+- **RN-076**
+    - [RN-082](#rn-082) (visão mensal)
+- **RN-077**
+    - [RN-083](#rn-083) (visão anual)
