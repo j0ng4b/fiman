@@ -493,6 +493,58 @@ describe('ViewsService', () => {
                         ],
                     });
                 });
+
+                it('calculates the results and the cumulative balance', async () => {
+                    // Opening
+                    await realized('I', 500_00, c.date.before);
+                    await planned('E', 100_00, c.date.before);
+
+                    // Movements
+                    await realized('I', 7_00, c.date.second);
+                    await planned('I', 10_00, c.date.first);
+                    await realized('E', 50_00, c.date.first);
+                    await planned('E', 80_00, c.date.first);
+                    await realized('I', 300_00, c.date.first);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        opening: {
+                            confirmed: 1500_00,
+                            projected: 1400_00,
+                        },
+
+                        periods: [
+                            {
+                                period: c.label.first,
+
+                                result: {
+                                    confirmed: 250_00,
+                                    projected: 180_00,
+                                },
+
+                                balance: {
+                                    confirmed: 1750_00,
+                                    projected: 1580_00,
+                                },
+                            },
+
+                            {
+                                period: c.label.second,
+
+                                result: {
+                                    confirmed: 7_00,
+                                    projected: 7_00,
+                                },
+
+                                balance: {
+                                    confirmed: 1757_00,
+                                    projected: 1587_00,
+                                },
+                            },
+                        ],
+                    });
+                });
             });
         }
     });
