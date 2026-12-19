@@ -36,8 +36,8 @@ type ViewCase = {
     };
 
     label: {
-        first: IsoDate;
-        second: IsoDate;
+        first: string;
+        second: string;
     };
 
     date: {
@@ -384,7 +384,7 @@ describe('ViewsService', () => {
                 before: '2026-11-05',
                 first: '2026-11-14',
                 second: '2026-11-25',
-                after: '2026-11-15',
+                after: '2026-12-05',
             },
         },
 
@@ -543,6 +543,65 @@ describe('ViewsService', () => {
                                 },
                             },
                         ],
+                    });
+                });
+
+                it('includes transfers in the balance but not in the result', async () => {
+                    await realized('I', 10_00, c.date.first);
+                    await transfer(other.id, account.id, 100_00, c.date.first);
+                    await transfer(account.id, other.id, 30_00, c.date.first);
+
+                    // A period with transfers only
+                    await transfer(account.id, other.id, 20_00, c.date.second);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        periods: [
+                            {
+                                period: c.label.first,
+
+                                result: {
+                                    confirmed: 10_00,
+                                    projected: 10_00,
+                                },
+
+                                balance: {
+                                    confirmed: 1080_00,
+                                    projected: 1080_00,
+                                },
+                            },
+
+                            {
+                                period: c.label.second,
+
+                                result: {
+                                    confirmed: 0,
+                                    projected: 0,
+                                },
+
+                                balance: {
+                                    confirmed: 1060_00,
+                                    projected: 1060_00,
+                                },
+                            },
+                        ],
+                    });
+                });
+
+                it('ignores movements after the period', async () => {
+                    await realized('I', 1_00, c.date.after);
+                    await planned('E', 2_00, c.date.after);
+                    await transfer(other.id, account.id, 3_00, c.date.after);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        periods: [],
+                        opening: {
+                            confirmed: 1000_00,
+                            projected: 1000_00,
+                        },
                     });
                 });
             });
