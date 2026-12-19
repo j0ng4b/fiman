@@ -27,7 +27,7 @@ const YESTERDAY = '2026-12-09';
 const TODAY = '2026-12-10';
 const TOMORROW = '2026-12-11';
 
-type RealizedOptions = { due?: IsoDate; on?: Account };
+type RealizedOptions = { due?: IsoDate; on?: Account; amount?: number };
 type PlannedOptions = { month?: IsoDate; on?: Account };
 type Patch = { reversalDate?: IsoDate; accountingMonth?: IsoDate };
 
@@ -77,9 +77,9 @@ describe('BalanceService', () => {
 
     async function realized(
         type: EntryType,
-        amount: number,
+        paidAmount: number,
         date: IsoDate,
-        { due = date, on = account }: RealizedOptions = {},
+        { due = date, on = account, amount = paidAmount }: RealizedOptions = {},
     ) {
         return createRealizedTransaction(
             db,
@@ -88,7 +88,7 @@ describe('BalanceService', () => {
             categoryOf(type).id,
             type,
             amount,
-            amount,
+            paidAmount,
             date,
             due,
         );
@@ -158,6 +158,11 @@ describe('BalanceService', () => {
             await patch(reversed, { reversalDate: TOMORROW });
 
             await expect(service.getCurrent(account)).resolves.toBe(900_00);
+        });
+
+        it('uses the paid amount, not the planned one, for realized transactions', async () => {
+            await realized('E', 90_00, '2026-12-01', { amount: 100_00 });
+            await expect(service.getCurrent(account)).resolves.toBe(910_00);
         });
     });
 

@@ -479,6 +479,7 @@ describe('ViewsService', () => {
                 it('aggregates different movements of the same period in one row', async () => {
                     await realized('I', 300_00, c.date.first);
                     await realized('I', 1_00, c.date.second);
+                    await realized('I', 1_00, c.date.first);
                     await realized('E', 40_00, c.date.first);
 
                     await planned('E', 26_00, c.date.second);
@@ -490,7 +491,7 @@ describe('ViewsService', () => {
                         periods: [
                             {
                                 period: c.label.first,
-                                confirmed: { income: 300_00, expense: 40_00 },
+                                confirmed: { income: 301_00, expense: 40_00 },
                                 planned: { income: 100_00, expense: 0 },
                             },
 
