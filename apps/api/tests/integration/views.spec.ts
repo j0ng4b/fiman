@@ -604,6 +604,39 @@ describe('ViewsService', () => {
                         },
                     });
                 });
+
+                it('ignores the movements of other accounts', async () => {
+                    const third = await createAccount(
+                        db,
+                        user.id,
+                        undefined,
+                        0,
+                    );
+
+                    await realized('I', 10_00, c.date.first); // belongs to the account
+                    await realized('I', 500_00, c.date.first, { on: other });
+                    await realized('I', 900_00, c.date.before, { on: other });
+
+                    await transfer(other.id, third.id, 70_00, c.date.first);
+                    await transfer(third.id, other.id, 80_00, c.date.before);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        opening: {
+                            confirmed: 1000_00,
+                            projected: 1000_00,
+                        },
+
+                        periods: [
+                            {
+                                period: c.label.first,
+                                confirmed: { income: 10_00, expense: 0 },
+                                transfers: { received: 0, sent: 0 },
+                            },
+                        ],
+                    });
+                });
             });
         }
     });
