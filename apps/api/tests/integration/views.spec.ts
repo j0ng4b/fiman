@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+import { eq } from 'drizzle-orm';
 import { inject } from 'vitest';
 
 import type { Account } from '../../src/accounts/accounts.schema.ts';
@@ -11,6 +12,7 @@ import type { PeriodView } from '../../src/views/views.types.ts';
 import { AccountNotFoundError } from '../../src/accounts/accounts.exceptions.ts';
 import { BalanceService } from '../../src/balance/balance.service.ts';
 import { firstOfMonth, tomorrow } from '../../src/common/dates.ts';
+import { transactionsTable } from '../../src/transactions/transactions.schema.ts';
 import { ViewsService } from '../../src/views/views.service.ts';
 
 import { createTestDatabase, resetDatabase } from './helpers/database.ts';
@@ -123,6 +125,13 @@ describe('ViewsService', () => {
             undefined,
             month,
         );
+    }
+
+    async function reverse(id: number, reversalDate: IsoDate) {
+        await db
+            .update(transactionsTable)
+            .set({ reversalDate })
+            .where(eq(transactionsTable.id, id));
     }
 
     function transfer(
@@ -583,6 +592,49 @@ describe('ViewsService', () => {
                                 balance: {
                                     confirmed: 1060_00,
                                     projected: 1060_00,
+                                },
+                            },
+                        ],
+                    });
+                });
+
+                it('shows a reversal on the period of the reversal date, keeping the original where it was', async () => {
+                    const expense = await realized('E', 40_00, c.date.first);
+                    await reverse(expense.id, c.date.second);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        periods: [
+                            {
+                                period: c.label.first,
+
+                                confirmed: {
+                                    income: 0,
+                                    expense: 40_00,
+                                },
+
+                                balance: {
+                                    confirmed: 960_00,
+                                    projected: 960_00,
+                                },
+                            },
+                            {
+                                period: c.label.second,
+
+                                confirmed: {
+                                    income: 0,
+                                    expense: -40_00,
+                                },
+
+                                result: {
+                                    confirmed: 40_00,
+                                    projected: 40_00,
+                                },
+
+                                balance: {
+                                    confirmed: 1000_00,
+                                    projected: 1000_00,
                                 },
                             },
                         ],
