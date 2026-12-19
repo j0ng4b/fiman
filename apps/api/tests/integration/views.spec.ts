@@ -29,6 +29,16 @@ type PlannedOptions = { month?: IsoDate; on?: Account };
 type ViewCase = {
     name: 'daily' | 'monthly' | 'yearly';
     call: (userId: number, accountId: number) => Promise<PeriodView>;
+
+    bounds: {
+        from: IsoDate;
+        to: IsoDate;
+    };
+
+    date: {
+        before: IsoDate;
+        after: IsoDate;
+    };
 };
 
 const dailyPeriod: { from: IsoDate; to: IsoDate } = {
@@ -355,6 +365,13 @@ describe('ViewsService', () => {
             name: 'daily',
             call: (userId, accountId) =>
                 service.daily(userId, accountId, dailyPeriod),
+
+            bounds: dailyPeriod,
+
+            date: {
+                before: '2026-11-05',
+                after: '2026-11-15',
+            },
         },
 
         {
@@ -364,12 +381,32 @@ describe('ViewsService', () => {
                     from: '2026-09',
                     to: '2026-12',
                 }),
+
+            bounds: {
+                from: '2026-09-01',
+                to: '2026-12-01',
+            },
+
+            date: {
+                before: '2026-08-15',
+                after: '2027-01-15',
+            },
         },
 
         {
             name: 'yearly',
             call: (userId, accountId) =>
                 service.yearly(userId, accountId, { from: 2026, to: 2028 }),
+
+            bounds: {
+                from: '2026-01-01',
+                to: '2028-01-01',
+            },
+
+            date: {
+                before: '2025-01-15',
+                after: '2029-01-15',
+            },
         },
     ];
 
@@ -388,6 +425,18 @@ describe('ViewsService', () => {
                     await expect(
                         c.call(otherUser.id, account.id),
                     ).rejects.toThrow(AccountNotFoundError);
+                });
+
+                it('returns the account, the bounds and the opening when there are no movements in the period', async () => {
+                    await realized('I', 200_00, c.date.before);
+
+                    await expect(c.call(user.id, account.id)).resolves.toEqual({
+                        accountId: account.id,
+                        ...c.bounds,
+
+                        periods: [],
+                        opening: { confirmed: 1200_00, projected: 1200_00 },
+                    });
                 });
             });
         }
