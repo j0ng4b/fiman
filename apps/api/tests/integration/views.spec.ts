@@ -35,8 +35,15 @@ type ViewCase = {
         to: IsoDate;
     };
 
+    label: {
+        first: IsoDate;
+        second: IsoDate;
+    };
+
     date: {
         before: IsoDate;
+        first: IsoDate;
+        second: IsoDate;
         after: IsoDate;
     };
 };
@@ -368,8 +375,15 @@ describe('ViewsService', () => {
 
             bounds: dailyPeriod,
 
+            label: {
+                first: '2026-11-14',
+                second: '2026-11-25',
+            },
+
             date: {
                 before: '2026-11-05',
+                first: '2026-11-14',
+                second: '2026-11-25',
                 after: '2026-11-15',
             },
         },
@@ -387,8 +401,15 @@ describe('ViewsService', () => {
                 to: '2026-12-01',
             },
 
+            label: {
+                first: '2026-09',
+                second: '2026-12',
+            },
+
             date: {
                 before: '2026-08-15',
+                first: '2026-09-01',
+                second: '2026-12-10',
                 after: '2027-01-15',
             },
         },
@@ -403,8 +424,15 @@ describe('ViewsService', () => {
                 to: '2028-01-01',
             },
 
+            label: {
+                first: '2026',
+                second: '2027',
+            },
+
             date: {
                 before: '2025-01-15',
+                first: '2026-01-01',
+                second: '2027-06-15',
                 after: '2029-01-15',
             },
         },
@@ -436,6 +464,33 @@ describe('ViewsService', () => {
 
                         periods: [],
                         opening: { confirmed: 1200_00, projected: 1200_00 },
+                    });
+                });
+
+                it('aggregates different movements of the same period in one row', async () => {
+                    await realized('I', 300_00, c.date.first);
+                    await realized('I', 1_00, c.date.second);
+                    await realized('E', 40_00, c.date.first);
+
+                    await planned('E', 26_00, c.date.second);
+                    await planned('I', 100_00, c.date.first);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        periods: [
+                            {
+                                period: c.label.first,
+                                confirmed: { income: 300_00, expense: 40_00 },
+                                planned: { income: 100_00, expense: 0 },
+                            },
+
+                            {
+                                period: c.label.second,
+                                confirmed: { income: 1_00, expense: 0 },
+                                planned: { income: 0, expense: 26_00 },
+                            },
+                        ],
                     });
                 });
             });
