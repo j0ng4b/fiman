@@ -7,6 +7,8 @@ import type { IsoDate } from '../../src/common/dates.ts';
 import type { EntryType } from '../../src/common/dto.ts';
 import type { Database } from '../../src/database/database.types.ts';
 import type { User } from '../../src/users/users.schema.ts';
+import type { PeriodView } from '../../src/views/views.types.ts';
+import { AccountNotFoundError } from '../../src/accounts/accounts.exceptions.ts';
 import { BalanceService } from '../../src/balance/balance.service.ts';
 import { firstOfMonth, tomorrow } from '../../src/common/dates.ts';
 import { ViewsService } from '../../src/views/views.service.ts';
@@ -23,6 +25,16 @@ import {
 
 type RealizedOptions = { amount?: number; due?: IsoDate; on?: Account };
 type PlannedOptions = { month?: IsoDate; on?: Account };
+
+type ViewCase = {
+    name: 'daily' | 'monthly' | 'yearly';
+    call: (userId: number, accountId: number) => Promise<PeriodView>;
+};
+
+const dailyPeriod: { from: IsoDate; to: IsoDate } = {
+    from: '2026-11-10',
+    to: '2026-11-30',
+};
 
 describe('ViewsService', () => {
     let db: Database;
@@ -113,11 +125,6 @@ describe('ViewsService', () => {
     }
 
     describe('daily', () => {
-        const dailyPeriod: { from: IsoDate; to: IsoDate } = {
-            from: '2026-11-10',
-            to: '2026-11-30',
-        };
-
         it('includes the movements on the period boundaries', async () => {
             await realized('I', 3_00, '2026-11-09'); // goes to the opening
 
@@ -341,5 +348,48 @@ describe('ViewsService', () => {
                 ],
             });
         });
+    });
+
+    const cases: ViewCase[] = [
+        {
+            name: 'daily',
+            call: (userId, accountId) =>
+                service.daily(userId, accountId, dailyPeriod),
+        },
+
+        {
+            name: 'monthly',
+            call: (userId, accountId) =>
+                service.monthly(userId, accountId, {
+                    from: '2026-09',
+                    to: '2026-12',
+                }),
+        },
+
+        {
+            name: 'yearly',
+            call: (userId, accountId) =>
+                service.yearly(userId, accountId, { from: 2026, to: 2028 }),
+        },
+    ];
+
+    describe('common', () => {
+        for (const c of cases) {
+            describe(c.name, () => {
+                it('rejects when the account does not exist', async () => {
+                    await expect(c.call(user.id, -1)).rejects.toThrow(
+                        AccountNotFoundError,
+                    );
+                });
+
+                it('rejects when the account belongs to another user', async () => {
+                    const otherUser = await createUser(db);
+
+                    await expect(
+                        c.call(otherUser.id, account.id),
+                    ).rejects.toThrow(AccountNotFoundError);
+                });
+            });
+        }
     });
 });
