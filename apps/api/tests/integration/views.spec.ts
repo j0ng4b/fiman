@@ -134,6 +134,13 @@ describe('ViewsService', () => {
             .where(eq(transactionsTable.id, id));
     }
 
+    async function cancel(id: number) {
+        await db
+            .update(transactionsTable)
+            .set({ status: 'X' })
+            .where(eq(transactionsTable.id, id));
+    }
+
     function transfer(
         fromAccountId: number,
         toAccountId: number,
@@ -714,6 +721,25 @@ describe('ViewsService', () => {
                                 },
                             },
                         ],
+                    });
+                });
+
+                it('ignores canceled transactions', async () => {
+                    const inPeriod = await planned('E', 20_00, c.date.first);
+                    const beforePeriod = await planned(
+                        'I',
+                        30_00,
+                        c.date.before,
+                    );
+
+                    await cancel(inPeriod.id);
+                    await cancel(beforePeriod.id);
+
+                    await expect(
+                        c.call(user.id, account.id),
+                    ).resolves.toMatchObject({
+                        periods: [],
+                        opening: { confirmed: 1000_00, projected: 1000_00 },
                     });
                 });
             });
