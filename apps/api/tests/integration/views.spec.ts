@@ -477,10 +477,12 @@ describe('ViewsService', () => {
                 });
 
                 it('aggregates different movements of the same period in one row', async () => {
-                    await realized('I', 300_00, c.date.first);
                     await realized('I', 1_00, c.date.second);
                     await realized('I', 1_00, c.date.first);
                     await realized('E', 40_00, c.date.first);
+                    await realized('I', 300_00, c.date.first, {
+                        amount: 400_00,
+                    });
 
                     await planned('E', 26_00, c.date.second);
                     await planned('I', 100_00, c.date.first);
@@ -666,26 +668,50 @@ describe('ViewsService', () => {
                         0,
                     );
 
-                    await realized('I', 10_00, c.date.first); // belongs to the account
+                    // The only movement that belongs to the account
+                    await realized('I', 10_00, c.date.first);
+
+                    // Movements of another account
                     await realized('I', 500_00, c.date.first, { on: other });
                     await realized('I', 900_00, c.date.before, { on: other });
+                    await planned('E', 60_00, c.date.first, { on: other });
 
+                    // Transfers between other accounts
                     await transfer(other.id, third.id, 70_00, c.date.first);
                     await transfer(third.id, other.id, 80_00, c.date.before);
 
                     await expect(
                         c.call(user.id, account.id),
                     ).resolves.toMatchObject({
-                        opening: {
-                            confirmed: 1000_00,
-                            projected: 1000_00,
-                        },
-
+                        opening: { confirmed: 1000_00, projected: 1000_00 },
                         periods: [
                             {
                                 period: c.label.first,
-                                confirmed: { income: 10_00, expense: 0 },
-                                transfers: { received: 0, sent: 0 },
+
+                                confirmed: {
+                                    income: 10_00,
+                                    expense: 0,
+                                },
+
+                                planned: {
+                                    income: 0,
+                                    expense: 0,
+                                },
+
+                                transfers: {
+                                    received: 0,
+                                    sent: 0,
+                                },
+
+                                result: {
+                                    confirmed: 10_00,
+                                    projected: 10_00,
+                                },
+
+                                balance: {
+                                    confirmed: 1010_00,
+                                    projected: 1010_00,
+                                },
                             },
                         ],
                     });
