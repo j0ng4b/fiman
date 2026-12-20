@@ -24,3 +24,5 @@ precisar reconstruir o raciocínio depois.
   mês de competência (`Substituído por ADR-0005`, 05-11-2026)
 - [ADR-0005](0005-mes-de-apuracao.md) - Mês de apuração: o mês em que o dinheiro
   conta nas visões (`Aceito`, 19-12-2026)
+- [ADR-0006](parcelamento-sem-tabela.md) - Parcelamento sem tabela própria
+  (`Aceito`, 19-12-2026)

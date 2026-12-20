@@ -1,7 +1,7 @@
 # Modelo de dados
 
 - **Status:** Pronto
-- **Versão:** 3.0
+- **Versão:** 3.1
 - **Última atualização:** 19-12-2026
 - **SGBD:** PostgreSQL
 
@@ -14,7 +14,9 @@ estão no [glossário](glossario.md) e as regras de comportamento, em
 
 ## Convenções
 
-- **Chaves:** inteiro gerado pelo banco (identity). Toda tabela tem `id`.
+- **Chaves:** inteiro gerado pelo banco (identity). Toda tabela tem `id`. A
+  exceção é `transactions.installment_group_id`, um UUID gerado pela aplicação
+  (ver [ADR-0006](adr/parcelamento-sem-tabela.md)).
 - **Dinheiro:** inteiro em centavos, até R$ 21.474.836,47 por valor.
 - **Datas:** dia civil, sem horário e sem fuso (`date`). No código, trafegam
   como texto `AAAA-MM-DD`, nunca como objeto de data, para não sofrerem
@@ -41,9 +43,6 @@ erDiagram
     USERS ||--o{ CATEGORIES : owns
     ACCOUNTS ||--o{ TRANSACTIONS : contains
     CATEGORIES ||--o{ TRANSACTIONS : classifies
-    INSTALLMENTS ||--o{ TRANSACTIONS : generates
-    ACCOUNTS ||--o{ INSTALLMENTS : "account of"
-    CATEGORIES ||--o{ INSTALLMENTS : "category of"
     ACCOUNTS ||--o{ TRANSFERS : source
     ACCOUNTS ||--o{ TRANSFERS : destination
 
@@ -67,17 +66,6 @@ erDiagram
         bool is_system
         bool active
     }
-    INSTALLMENTS {
-        int id PK
-        int user_id FK
-        enum type
-        text description
-        int total_amount
-        int installment_count
-        date first_installment_date
-        int account_id FK
-        int category_id FK
-    }
     TRANSACTIONS {
         int id PK
         int user_id FK
@@ -92,7 +80,7 @@ erDiagram
         date reversal_date
         int account_id FK
         int category_id FK
-        int installment_id FK
+        uuid installment_group_id
         int installment_number
     }
     TRANSFERS {
@@ -144,7 +132,8 @@ nível.
 
 O lançamento: a tabela central. Previsto e Realizado ficam na mesma linha, então
 a variação sai da própria linha, sem junção. Pertence a uma conta e a uma
-categoria e, se for parcela, a um parcelamento.
+categoria e, se for parcela, a um parcelamento, identificado por
+`installment_group_id`.
 
 - `type` (`I`/`E`, obrigatório): receita ou despesa.
 - `status` (`P`/`C`/`X`, obrigatório): estado do lançamento.
@@ -158,23 +147,10 @@ categoria e, se for parcela, a um parcelamento.
 - `reversal_date` (data, opcional): data do estorno. Só em Realizado estornado.
 - `account_id` (chave, obrigatório): conta do lançamento.
 - `category_id` (chave, obrigatório): categoria do lançamento.
-- `installment_id` (chave, opcional): parcelamento de origem, se for parcela.
-- `installment_number` (inteiro, opcional): posição da parcela no parcelamento.
-
-### installments
-
-Divisão de uma operação em parcelas mensais. Guarda os dados usados para gerar
-as parcelas; depois de geradas, cada parcela é um lançamento comum, com a sua
-própria conta e categoria. Não tem estado: é derivado das parcelas.
-
-- `type` (`I`/`E`, obrigatório): natureza das parcelas.
-- `description` (texto, obrigatório): descrição.
-- `total_amount` (inteiro, obrigatório): valor total da operação, em centavos.
-- `installment_count` (inteiro, obrigatório): quantidade de parcelas.
-- `first_installment_date` (data, obrigatório): data informada para a 1ª
-  parcela.
-- `account_id` (chave, obrigatório): conta informada na criação.
-- `category_id` (chave, obrigatório): categoria informada na criação.
+- `installment_group_id` (uuid, opcional): identificador compartilhado pelas
+  parcelas do mesmo parcelamento, gerado pela aplicação. Só em parcela.
+- `installment_number` (inteiro, opcional): posição da parcela no parcelamento,
+  de 1 a N. Só em parcela.
 
 ### transfers
 
@@ -199,6 +175,8 @@ particular, não guarda saldo: os saldos saem sempre dos movimentos.
   `paid_amount`.
 - **Estornado:** `reversal_date` preenchida.
 - **Mês de apuração:** `status`, `accounting_month` e `transaction_date`.
+- **Total, quantidade e parcelas pendentes de um parcelamento:** `amount`,
+  `status` e `installment_number`, agrupados por `installment_group_id`.
 
 ## Restrições
 
@@ -206,9 +184,11 @@ O banco garante a estrutura. As regras de comportamento (imutabilidade do
 Realizado, estorno uma só vez, travas do saldo inicial) ficam no domínio, com
 testes.
 
-**Propriedade dos dados:** conta, categoria e parcelamento referenciados por um
-registro pertencem ao mesmo usuário dele. Cada referência é uma chave composta
-com `user_id`, e as tabelas referenciadas têm o único correspondente como alvo.
+**Propriedade dos dados:** conta e categoria referenciadas por um registro
+pertencem ao mesmo usuário dele. Cada referência é uma chave composta com
+`user_id`, e as tabelas referenciadas têm o único correspondente como alvo. O
+parcelamento não é tabela, então a mesma garantia fica no domínio (ver
+[ADR-0006](adr/parcelamento-sem-tabela.md)).
 
 **accounts**
 
@@ -220,15 +200,6 @@ com `user_id`, e as tabelas referenciadas têm o único correspondente como alvo
 - Único `(id, user_id, type)`, alvo das referências.
 - Categoria do sistema é sempre ativa.
 
-**installments**
-
-- Único `(id, user_id)`, alvo das referências.
-- `total_amount` maior que zero e `installment_count` maior ou igual a 1.
-- A conta é do mesmo usuário: `(account_id, user_id)` referencia
-  `accounts (id, user_id)`.
-- A categoria é do mesmo usuário e tem o mesmo tipo:
-  `(category_id, user_id, type)` referencia `categories (id, user_id, type)`.
-
 **transactions**
 
 - `amount` maior que zero; `paid_amount`, quando existe, também.
@@ -237,14 +208,13 @@ com `user_id`, e as tabelas referenciadas têm o único correspondente como alvo
 - `reversal_date` só existe em Realizado e é igual ou posterior a
   `transaction_date`.
 - `accounting_month` é o dia 01 de um mês e não é posterior a `due_date`.
-- `installment_id` e `installment_number` existem juntos ou nenhum dos dois, e o
-  par é único.
+- `installment_group_id` e `installment_number` existem juntos ou nenhum dos
+  dois, e `(user_id, installment_group_id, installment_number)` é único.
+- `installment_number`, quando existe, é maior ou igual a 1.
 - A conta é do mesmo usuário: `(account_id, user_id)` referencia
   `accounts (id, user_id)`.
 - A categoria é do mesmo usuário e tem o mesmo tipo:
   `(category_id, user_id, type)` referencia `categories (id, user_id, type)`.
-- O parcelamento, quando existe, é do mesmo usuário:
-  `(installment_id, user_id)` referencia `installments (id, user_id)`.
 
 **transfers**
 
@@ -263,6 +233,10 @@ Para sustentar as visões diária, mensal e anual em `transactions`:
 - `(account_id, due_date)`
 - `(account_id, transaction_date)`
 - `(account_id, accounting_month)`
+
+A restrição única de parcelamento, que começa por `user_id` e
+`installment_group_id`, já serve de índice para localizar as parcelas de um
+parcelamento.
 
 Em `transfers`:
 
@@ -285,8 +259,10 @@ Em `transfers`:
 - **Transferência em tabela própria:** não é receita nem despesa.
 - **Parcelamento e transferência são gravados em uma única transação de banco:**
   uma falha no meio não deixa dados parciais.
-- **Conta e categoria do parcelamento valem só na criação:** depois de geradas,
-  cada parcela tem as suas.
+- **Parcelamento sem tabela:** conta, categoria e demais dados informados na
+  criação valem só para gerar as parcelas, e cada parcela guarda os seus. O que
+  liga as parcelas é `installment_group_id`. Ver
+  [ADR-0006](adr/parcelamento-sem-tabela.md).
 - **Categoria obrigatória:** `category_id` não nulo; a atribuição da categoria
   padrão do sistema é feita pela aplicação.
 - **Enums nativos para tipo e estado:** são valores fixos, então o banco os

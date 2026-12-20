@@ -352,7 +352,7 @@ Enquanto não houver autenticação, a API não é acessível publicamente.
 
 - **Categoria:** Integridade
 - **Prioridade:** Must
-- **Critério:** A soma das parcelas é sempre igual ao valor total; nenhuma
-  operação gera diferença de centavos.
+- **Critério:** A soma das parcelas geradas é igual ao valor total informado;
+  nenhuma operação gera diferença de centavos.
 
 Valores monetários sem erro de arredondamento.

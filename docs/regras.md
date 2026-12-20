@@ -1,7 +1,7 @@
 # Regras de negócio
 
 - **Status:** Pronto
-- **Versão:** 2.4
+- **Versão:** 2.5
 - **Última atualização:** 19-12-2026
 
 As regras que o sistema sempre cumpre: o que é válido, como se calcula e o que é
@@ -267,7 +267,13 @@ usuário (1,25%).
 
 **Tipo:** Validação
 
-O total de um parcelamento deve ser maior que zero.
+O total informado ao criar um parcelamento deve ser maior que zero.
+
+### RN-087
+
+**Tipo:** Validação
+
+A quantidade de parcelas de um parcelamento deve ser maior ou igual a 1.
 
 ### RN-025
 
@@ -307,7 +313,7 @@ As parcelas de um parcelamento são numeradas de 1 a N.
 
 Depois de gerada, cada parcela é um lançamento comum: pode ser confirmada (com
 valor realizado e data realizada próprios), cancelada ou estornada
-individualmente, sem alterar o parcelamento nem as outras parcelas.
+individualmente, sem alterar as outras parcelas.
 
 ### RN-028
 

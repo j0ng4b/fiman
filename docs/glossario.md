@@ -143,13 +143,14 @@ Dinheiro que muda de uma conta sua para outra. Não é receita nem despesa.
 
 Divide uma operação em parcelas mensais, geradas automaticamente.
 
-**Em código:** tabela `installments`.
+**Em código:** `transactions.installment_group_id`, compartilhado pelas
+parcelas. Não há tabela.
 
 ### Parcela
 
 Lançamento gerado por um parcelamento, com valor e data próprios.
 
-**Em código:** `transactions.installment_id` e `installment_number`.
+**Em código:** `transactions.installment_group_id` e `installment_number`.
 
 ### Inativar
 
