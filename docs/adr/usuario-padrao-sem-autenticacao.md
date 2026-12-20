@@ -1,7 +1,9 @@
-# ADR-0003 — `user_id` em todas as entidades, sem autenticação no MVP
+# ADR-0003 - `user_id` em todas as entidades, sem autenticação no MVP
 
 - **Status:** Aceito
 - **Data:** 05-11-2026
+
+---
 
 ## Contexto
 
@@ -20,10 +22,12 @@ esteja preparado para múltiplos usuários, sem refatoração destrutiva.
 
 ## Alternativas consideradas
 
-| Alternativa                    | Prós                     | Contras                                 |
-| ------------------------------ | ------------------------ | --------------------------------------- |
-| Sem `user_id` no MVP           | Modelo mais simples      | Migração destrutiva depois              |
-| Autenticação completa desde já | Pronto para multiusuário | Telas e segurança fora do escopo do MVP |
+- **Sem `user_id` no MVP**
+    - **Prós:** modelo mais simples.
+    - **Contras:** migração destrutiva depois.
+- **Autenticação completa desde já**
+    - **Prós:** pronto para multiusuário.
+    - **Contras:** telas e segurança fora do escopo do MVP.
 
 ## Consequências
 

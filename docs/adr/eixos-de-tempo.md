@@ -1,7 +1,9 @@
-# ADR-0004 — Dois eixos de tempo: data do dinheiro e mês de competência
+# ADR-0004 - Dois eixos de tempo: data do dinheiro e mês de competência
 
-- **Status:** Aceito
+- **Status:** Substituído por [ADR-0005](mes-de-apuracao.md)
 - **Data:** 05-11-2026
+
+---
 
 ## Contexto
 
@@ -30,17 +32,23 @@ dezembro para pagamento em janeiro).
 
 ## Alternativas consideradas
 
-| Alternativa                                 | Prós                        | Contras                                                                       |
-| ------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
-| Data de reserva diária com saldo disponível | Mostra o bloqueio dia a dia | Duas visões de saldo, mais regras e telas; não era uma necessidade do usuário |
-| Antecipar `due_date`                        | Nenhuma coluna nova         | Perde a data de vencimento real e a análise de atraso e adiantamento          |
-| Lançamento duplicado de reserva             | Simples de entender         | Dupla contagem e risco de inconsistência                                      |
+- **Data de reserva diária com saldo disponível**
+    - **Prós:** mostra o bloqueio dia a dia.
+    - **Contras:** duas visões de saldo, mais regras e telas; não era uma
+      necessidade do usuário.
+- **Antecipar `due_date`**
+    - **Prós:** nenhuma coluna nova.
+    - **Contras:** perde a data de vencimento real e a análise de atraso e
+      adiantamento.
+- **Lançamento duplicado de reserva**
+    - **Prós:** simples de entender.
+    - **Contras:** dupla contagem e risco de inconsistência.
 
 ## Consequências
 
 - **Positivas:** simples (uma coluna), sem efeito sobre o caixa.
-- **Negativas / custos:** o saldo acumulado mensal pode diferir do saldo da conta
-  na mesma data. É esperado e deve estar rotulado na interface.
+- **Negativas / custos:** o saldo acumulado mensal pode diferir do saldo da
+  conta na mesma data. É esperado e deve estar rotulado na interface.
 - **Riscos:** confusão entre os dois eixos. Mitigado por nomes claros nas telas
   ("Caixa" e "Competência") e por testes em que pagamento e competência caem em
   meses ou anos diferentes.

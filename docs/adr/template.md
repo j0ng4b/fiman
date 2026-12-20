@@ -1,7 +1,9 @@
-# ADR-xxxx — Título
+# ADR-xxxx - Título
 
 - **Status:** Proposto | Aceito | Substituído por ADR-xxxx | Rejeitado
 - **Data:** DD-MM-AAAA
+
+---
 
 ## Contexto
 
@@ -13,9 +15,9 @@
 
 ## Alternativas consideradas
 
-| Alternativa | Prós | Contras |
-| ----------- | ---- | ------- |
-|             |      |         |
+- **Alternativa**
+    - **Prós:**
+    - **Contras:**
 
 ## Consequências
 

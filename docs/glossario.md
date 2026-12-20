@@ -1,8 +1,8 @@
 # Glossário
 
 - **Status:** Pronto
-- **Versão:** 2.0
-- **Última atualização:** 14-12-2026
+- **Versão:** 2.1
+- **Última atualização:** 19-12-2026
 
 Vocabulário do sistema. Os docs usam o termo em português; o código e o banco
 usam o nome da coluna **Em código**. O que é "calculado" não é salvo no banco.
@@ -90,17 +90,16 @@ Anula um lançamento realizado a partir de uma data, sem apagá-lo.
 ### Mês de competência
 
 Mês do orçamento a que o lançamento pertence. Pode ser anterior ao mês do
-vencimento (assim se reserva em um mês uma despesa que vence no seguinte).
+vencimento (assim se reserva em um mês uma despesa que vence no seguinte). Não
+muda quando o lançamento é pago.
 
 **Em código:** `accounting_month`.
 
 ### Mês de apuração
 
 Mês em que um lançamento conta nas visões mensal e anual e no saldo acumulado.
-Para um Previsto, é o mês de competência. Para um Realizado, é o menor entre o
-mês de competência e o mês da data realizada.
 
-Em código: `effective_month`, calculado.
+**Em código:** `effective_month`, calculado.
 
 ### Categoria
 
@@ -208,10 +207,15 @@ Por período, pelo **mês de apuração**.
 
 **Em código:** `monthly`, `yearly`.
 
-## Por que existem duas datas
+## Data do dinheiro, competência e apuração
 
-A visão diária mostra quando o dinheiro se move; a mensal e a anual mostram a
-qual mês o lançamento pertence no orçamento.
+A visão diária mostra quando o dinheiro se move. A mensal e a anual mostram o
+mês de apuração: o mês do orçamento (competência), antecipado para o mês do
+pagamento quando o dinheiro saiu antes dele.
 
-Exemplo: uma fatura que vence em 02/10 pode ter mês de competência 09/2026. Em
-setembro o valor já entra no planejado, mas o dinheiro só sai em outubro.
+Exemplo: uma fatura que vence em 02/10 tem mês de competência 09/2026.
+
+- Prevista, conta em setembro: o valor já entra no planejado, mas o dinheiro só
+  sai em outubro.
+- Paga em 28/09 ou em 03/10, continua em setembro (o orçamento reservado).
+- Paga em 28/08, conta em agosto, quando o dinheiro de fato saiu.

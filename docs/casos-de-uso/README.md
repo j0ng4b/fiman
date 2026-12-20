@@ -12,6 +12,3 @@ Para criar um novo, copie [`template.md`](template.md). Nomeie o arquivo
 `UC-xxx-verbo-objeto.md`.
 
 ## Casos de uso
-
-| ID  | Nome | Status |
-| --- | ---- | ------ |

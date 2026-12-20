@@ -1,8 +1,10 @@
-# UC-xxx — Nome (verbo + objeto)
+# UC-xxx - Nome (verbo + objeto)
 
 - **Status:** Rascunho | Pronto
 - **Requisitos:** RF-xxx
 - **Telas:** nome das telas no protótipo
+
+---
 
 ## Objetivo
 
@@ -31,9 +33,9 @@
 - **E1 - (passo 2) erro (RN-xxx):** o sistema exibe a mensagem "..." e ...
 
 <!--
-- Cite a regra de negócio (RN-xxx) no passo em que ela vale, não em uma lista à
-- parte.
--
-- Não repita exemplos e valores dos requisitos: o caso de uso conta o fluxo, o
-- requisito dá os exemplos.
+Cite a regra de negócio (RN-xxx) no passo em que ela vale, não em uma lista à
+parte.
+
+Não repita exemplos e valores dos requisitos: o caso de uso conta o fluxo, o
+requisito dá os exemplos.
 -->

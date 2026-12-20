@@ -1,8 +1,8 @@
 # Regras de negócio
 
 - **Status:** Pronto
-- **Versão:** 2.2
-- **Última atualização:** 14-12-2026
+- **Versão:** 2.3
+- **Última atualização:** 19-12-2026
 
 As regras que o sistema sempre cumpre: o que é válido, como se calcula e o que é
 proibido. Os termos estão no [glossário](glossario.md); o que o sistema faz, em
@@ -388,34 +388,46 @@ Na visão diária, as transferências aparecem no dia da data da transferência,
 conta, em colunas próprias (recebidas e enviadas), pois não têm mês de
 competência.
 
-### RN-068
+### RN-085
 
 **Tipo:** Cálculo
 
-Na visão diária, um Realizado estornado conta normalmente até o dia anterior à
-data do estorno e deixa de contar a partir dela.
+Na visão diária, o estorno de um lançamento é exibido no dia da data do estorno,
+como um lançamento de ajuste que anula o impacto a partir desse dia, sem alterar
+retroativamente a exibição do dia da data realizada original.
 
 ### RN-078
 
 **Tipo:** Cálculo
 
-**Visão mensal:** lançamentos agrupados pelo mês e ano do mês de apuração,
-Realizados com o valor realizado e Previstos com o valor previsto. Um lançamento
-com competência anterior ao mês da data prevista conta no mês de apuração, mesmo
-vencendo depois.
+**Visão mensal:** lançamentos agrupados pelo mês de apuração (mês e ano),
+Realizados com o valor realizado e Previstos com o valor previsto.
 
 **Exemplo (visão mensal).** Fatura de 400,00, data prevista 05/11/2026, mês de
 competência 11/2026.
 
 - **Antes do pagamento**
-    - Visão diária: 05/11 — despesa prevista de 400.
-    - Visão mensal: novembro — despesa prevista de 400.
-- **Paga em 28/10 com 400,00**
-    - Visão diária: 28/10 — despesa realizada de 400.
-    - Visão mensal: outubro — despesa realizada de 400.
-- **Novembro**
-    - Visão diária: sem relação com a fatura.
-    - Visão mensal: sem a fatura.
+    - Visão diária: 05/11 - despesa prevista de 400.
+    - Visão mensal: novembro - despesa prevista de 400.
+- **Paga em 28/10 (antes do mês de competência)**
+    - Visão diária: 28/10 - despesa realizada de 400.
+    - Visão mensal: outubro - despesa realizada de 400.
+- **Paga em 03/11 ou depois (a partir do mês de competência)**
+    - Visão diária: no dia do pagamento - despesa realizada de 400.
+    - Visão mensal: novembro - despesa realizada de 400.
+
+**Exemplo (com reserva).** A mesma fatura, com mês de competência 10/2026.
+
+- **Antes do pagamento:** outubro - despesa prevista de 400.
+- **Paga em 28/09:** setembro - despesa realizada de 400.
+- **Paga em 03/11:** outubro - despesa realizada de 400.
+
+### RN-086
+
+**Tipo:** Cálculo
+
+O **mês de apuração** de um lançamento Previsto é o seu mês de competência. O de
+um Realizado é o menor entre o mês de competência e o mês da data realizada.
 
 ### RN-072
 
@@ -439,22 +451,25 @@ original.
 **Tipo:** Cálculo
 
 **Visão anual:** lançamentos agrupados pelo ano do mês de apuração, Realizados
-com o valor realizado e Previstos com o valor previsto. Um lançamento com
-competência anterior ao mês da data prevista conta no ano do mês de apuração,
-mesmo vencendo depois.
+com o valor realizado e Previstos com o valor previsto.
 
 **Exemplo (visão anual).** Fatura de 400,00, data prevista 05/01/2027, mês de
 competência 01/2027.
 
 - **Antes do pagamento**
-    - Visão diária: 05/01/2027 — despesa prevista de 400.
-    - Visão anual: 2027 — despesa prevista de 400.
-- **Paga em 28/12/2026 com 400,00**
-    - Visão diária: 28/12/2026 — despesa realizada de 400.
-    - Visão anual: 2026 — despesa realizada de 400.
-- **2027**
-    - Visão diária: sem relação com a fatura.
-    - Visão anual: sem a fatura.
+    - Visão diária: 05/01/2027 - despesa prevista de 400.
+    - Visão anual: 2027 - despesa prevista de 400.
+- **Paga em 28/12/2026 (antes do mês de competência)**
+    - Visão diária: 28/12/2026 - despesa realizada de 400.
+    - Visão anual: 2026 - despesa realizada de 400.
+- **Paga em 03/01/2027 ou depois (a partir do mês de competência)**
+    - Visão diária: no dia do pagamento - despesa realizada de 400.
+    - Visão anual: 2027 - despesa realizada de 400.
+
+**Exemplo (com reserva).** A mesma fatura, com mês de competência 12/2026.
+
+- **Antes do pagamento:** 2026 - despesa prevista de 400.
+- **Paga em 03/01/2027:** 2026 - despesa realizada de 400.
 
 ### RN-073
 
@@ -468,10 +483,9 @@ competência.
 
 **Tipo:** Cálculo
 
-Na visão anual, o estorno de um lançamento é exibido no ano da **data do
-estorno**, como um lançamento de ajuste que anula o impacto no período em que o
-dinheiro retornou, sem alterar retroativamente a exibição do ano de apuração
-original.
+Na visão anual, o estorno de um lançamento é exibido no ano da data do estorno,
+como um lançamento de ajuste que anula o impacto no período em que o dinheiro
+retornou, sem alterar retroativamente a exibição do ano de apuração original.
 
 ### RN-033
 
@@ -515,6 +529,16 @@ do mês exibido (pelo mês da data da transferência). Existe a versão confirma
 (pelo ano do mês de apuração) + transferências recebidas - enviadas até o fim do
 ano exibido (pelo ano da data da transferência). Existe a versão confirmada (só
 Realizados) e a projetada (Realizados e Previstos).
+
+### RN-084
+
+**Tipo:** Cálculo
+
+**Saldo acumulado diário** = saldo inicial + lançamentos Realizados com data
+realizada até o dia exibido + transferências recebidas - enviadas até o dia
+exibido. Um Realizado estornado deixa de contar a partir da data do estorno.
+Existe a versão confirmada (só Realizados) e a projetada (Realizados e
+Previstos, estes pela data prevista).
 
 ### RN-060
 
@@ -565,7 +589,7 @@ Regras que deixaram de valer. Cada uma indica a regra que a substitui.
 - **RN-015**
     - [RN-057](#rn-057) (padrão)
     - [RN-058](#rn-058) (limite)
-    - O efeito nas visões está em [RN-069](#rn-069) e [RN-070](#rn-070).
+    - O efeito nas visões está em [RN-078](#rn-078) e [RN-079](#rn-079).
 - **RN-020**
     - [RN-059](#rn-059) (alteração)
     - [RN-060](#rn-060) (saldos e métricas)
@@ -581,20 +605,20 @@ Regras que deixaram de valer. Cada uma indica a regra que a substitui.
     - O efeito no saldo está em [RN-033](#rn-033) e [RN-034](#rn-034).
 - **RN-035**
     - [RN-067](#rn-067) (saldos)
-    - [RN-068](#rn-068) (visão diária)
+    - [RN-085](#rn-085) (visão diária)
 - **RN-037**
-    - [RN-069](#rn-069) (visão mensal)
-    - [RN-070](#rn-070) (visão anual)
+    - [RN-078](#rn-078) (visão mensal)
+    - [RN-079](#rn-079) (visão anual)
 - **RN-038**
     - [RN-071](#rn-071) (visão diária)
     - [RN-072](#rn-072) (visão mensal)
     - [RN-073](#rn-073) (visão anual)
 - **RN-039**
-    - [RN-074](#rn-074) (mensal)
-    - [RN-075](#rn-075) (anual)
+    - [RN-080](#rn-080) (mensal)
+    - [RN-081](#rn-081) (anual)
 - **RN-040**
-    - [RN-076](#rn-076) (visão mensal)
-    - [RN-077](#rn-077) (visão anual)
+    - [RN-082](#rn-082) (visão mensal)
+    - [RN-083](#rn-083) (visão anual)
 - **RN-069**
     - [RN-078](#rn-078) (visão mensal)
 - **RN-070**
@@ -607,3 +631,5 @@ Regras que deixaram de valer. Cada uma indica a regra que a substitui.
     - [RN-082](#rn-082) (visão mensal)
 - **RN-077**
     - [RN-083](#rn-083) (visão anual)
+- **RN-068**
+    - [RN-085](#rn-085) (visão diária)

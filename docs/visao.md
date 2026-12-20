@@ -1,12 +1,14 @@
 # Visão
 
 - **Status:** Pronto
-- **Versão:** 1.0
-- **Última atualização:** 05-11-2026
+- **Versão:** 1.1
+- **Última atualização:** 19-12-2026
 
 Este documento explica **por que** o sistema existe e **onde ele para**. O que o
 sistema faz, em detalhe, está em [requisitos](requisitos.md). Os termos estão no
 [glossário](glossario.md).
+
+---
 
 ## Problema
 
@@ -77,23 +79,25 @@ Não serão feitos neste projeto, ou não neste ciclo.
 
 ### Depois do MVP
 
-Funcionalidades já pensadas, mas adiadas. Cada uma vira requisito quando entrar
-no escopo. As regras já decididas para elas estão em [regras](regras.md).
+Funcionalidades já pensadas, mas adiadas. Cada uma já tem requisito (`Won't`) e
+entra no MVP quando a prioridade mudar. As regras já decididas para elas estão
+em [regras](regras.md).
 
-- **Importação e exportação de lançamentos em CSV.**
-    - _Exportar:_ baixar em CSV os lançamentos que estão filtrados na listagem.
-    - _Importar:_ criar lançamentos em lote a partir de um CSV estruturado, para
-      migrar o histórico de planilhas ou de outros apps.
-    - _Por que depois:_ o sistema funciona sem isso; só compensa quando houver
+- **Importação e exportação de lançamentos em CSV**
+    - **Exportar:** baixar em CSV os lançamentos que estão filtrados na
+      listagem.
+    - **Importar:** criar lançamentos em lote a partir de um CSV estruturado,
+      para migrar o histórico de planilhas ou de outros apps.
+    - **Por que depois:** o sistema funciona sem isso; só compensa quando houver
       histórico grande para migrar.
 
-- **Ajuste para dia útil nas parcelas.**
-    - _Hoje:_ as parcelas de um parcelamento caem sempre no mesmo dia do mês,
+- **Ajuste para dia útil nas parcelas**
+    - **Hoje:** as parcelas de um parcelamento caem sempre no mesmo dia do mês,
       mesmo que seja sábado, domingo ou feriado.
-    - _Depois:_ a data prevista da parcela passaria para o primeiro dia útil
+    - **Depois:** a data prevista da parcela passaria para o primeiro dia útil
       seguinte, e o usuário ainda poderia alterá-la manualmente.
-    - _Por que depois:_ exige uma lista de feriados nacionais, e o ajuste manual
-      resolve o caso enquanto isso.
+    - **Por que depois:** exige uma lista de feriados nacionais, e o ajuste
+      manual resolve o caso enquanto isso.
 
 ## Premissas e restrições
 

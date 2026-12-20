@@ -1,14 +1,16 @@
 # Modelo de dados
 
 - **Status:** Pronto
-- **Versão:** 2.0
-- **Última atualização:** 06-11-2026
+- **Versão:** 3.0
+- **Última atualização:** 19-12-2026
 - **SGBD:** PostgreSQL
 
 Entidades, tabelas, colunas e restrições do banco. O schema Drizzle é a
 definição física: este documento descreve a estrutura sem repetir SQL. Os termos
 estão no [glossário](glossario.md) e as regras de comportamento, em
 [regras](regras.md).
+
+---
 
 ## Convenções
 
@@ -23,7 +25,8 @@ estão no [glossário](glossario.md) e as regras de comportamento, em
 - **`user_id`:** todas as tabelas, exceto `users`, têm `user_id` obrigatório,
   com padrão 1 (usuário padrão).
 - **Colunas técnicas:** `created_at` em todas as tabelas e `updated_at` em
-  `transactions`, em UTC (`timestamptz`). Não aparecem nas tabelas abaixo.
+  `transactions`, em UTC (`timestamptz`). Não aparecem na lista de colunas
+  abaixo.
 - **Valores calculados** não são colunas (ver [abaixo](#valores-calculados)).
 - **Acesso:** somente por Drizzle.
 
@@ -112,9 +115,7 @@ setas foram omitidas do diagrama para não poluí-lo.
 
 Dono dos dados. No MVP existe apenas o usuário padrão (`id = 1`).
 
-| Coluna | Tipo  | Nulo | Descrição |
-| ------ | ----- | ---- | --------- |
-| `name` | texto | Não  | Nome      |
+- `name` (texto, obrigatório): nome.
 
 ### accounts
 
@@ -122,24 +123,22 @@ Onde o dinheiro está (conta corrente, carteira, investimentos). Não há "tipo 
 conta": uma conta de investimentos é uma conta comum. Se o tipo for necessário
 no futuro, entra como coluna.
 
-| Coluna            | Tipo     | Nulo | Descrição                                             |
-| ----------------- | -------- | ---- | ----------------------------------------------------- |
-| `name`            | texto    | Não  | Nome da conta                                         |
-| `initial_balance` | inteiro  | Não  | Saldo inicial, em centavos; pode ser zero ou negativo |
-| `start_date`      | data     | Não  | Data de início do rastreamento                        |
-| `active`          | booleano | Não  | Padrão verdadeiro; falso quando inativada             |
+- `name` (texto, obrigatório): nome da conta.
+- `initial_balance` (inteiro, obrigatório): saldo inicial, em centavos; pode
+  ser zero ou negativo.
+- `start_date` (data, obrigatório): data de início do rastreamento.
+- `active` (booleano, obrigatório): padrão verdadeiro; falso quando inativada.
 
 ### categories
 
 Classificação dos lançamentos, sem hierarquia: toda categoria está no mesmo
 nível.
 
-| Coluna      | Tipo     | Nulo | Descrição                                                 |
-| ----------- | -------- | ---- | --------------------------------------------------------- |
-| `name`      | texto    | Não  | Nome da categoria                                         |
-| `type`      | `I`/`E`  | Não  | Tipo da categoria                                         |
-| `is_system` | booleano | Não  | Padrão falso; verdadeiro nas categorias padrão do sistema |
-| `active`    | booleano | Não  | Padrão verdadeiro; falso quando inativada                 |
+- `name` (texto, obrigatório): nome da categoria.
+- `type` (`I`/`E`, obrigatório): tipo da categoria.
+- `is_system` (booleano, obrigatório): padrão falso; verdadeiro nas categorias
+  padrão do sistema.
+- `active` (booleano, obrigatório): padrão verdadeiro; falso quando inativada.
 
 ### transactions
 
@@ -147,63 +146,59 @@ O lançamento: a tabela central. Previsto e Realizado ficam na mesma linha, ent�
 a variação sai da própria linha, sem junção. Pertence a uma conta e a uma
 categoria e, se for parcela, a um parcelamento.
 
-| Coluna               | Tipo        | Nulo | Descrição                                     |
-| -------------------- | ----------- | ---- | --------------------------------------------- |
-| `type`               | `I`/`E`     | Não  | Receita ou despesa                            |
-| `status`             | `P`/`C`/`X` | Não  | Estado do lançamento                          |
-| `description`        | texto       | Não  | Descrição                                     |
-| `amount`             | inteiro     | Não  | Valor previsto, em centavos                   |
-| `due_date`           | data        | Não  | Data prevista (vencimento)                    |
-| `paid_amount`        | inteiro     | Sim  | Valor realizado, em centavos. Só em Realizado |
-| `transaction_date`   | data        | Sim  | Data realizada. Só em Realizado               |
-| `accounting_month`   | data        | Não  | Mês de competência                            |
-| `reversal_date`      | data        | Sim  | Data do estorno. Só em Realizado estornado    |
-| `account_id`         | chave       | Não  | Conta do lançamento                           |
-| `category_id`        | chave       | Não  | Categoria do lançamento                       |
-| `installment_id`     | chave       | Sim  | Parcelamento de origem, se for parcela        |
-| `installment_number` | inteiro     | Sim  | Posição da parcela no parcelamento            |
+- `type` (`I`/`E`, obrigatório): receita ou despesa.
+- `status` (`P`/`C`/`X`, obrigatório): estado do lançamento.
+- `description` (texto, obrigatório): descrição.
+- `amount` (inteiro, obrigatório): valor previsto, em centavos.
+- `due_date` (data, obrigatório): data prevista (vencimento).
+- `paid_amount` (inteiro, opcional): valor realizado, em centavos. Só em
+  Realizado.
+- `transaction_date` (data, opcional): data realizada. Só em Realizado.
+- `accounting_month` (data, obrigatório): mês de competência.
+- `reversal_date` (data, opcional): data do estorno. Só em Realizado estornado.
+- `account_id` (chave, obrigatório): conta do lançamento.
+- `category_id` (chave, obrigatório): categoria do lançamento.
+- `installment_id` (chave, opcional): parcelamento de origem, se for parcela.
+- `installment_number` (inteiro, opcional): posição da parcela no parcelamento.
 
 ### installments
 
-Divisão de uma operação em parcelas mensais. Guarda os dados usados para gerar as
-parcelas; depois de geradas, cada parcela é um lançamento comum, com a sua
+Divisão de uma operação em parcelas mensais. Guarda os dados usados para gerar
+as parcelas; depois de geradas, cada parcela é um lançamento comum, com a sua
 própria conta e categoria. Não tem estado: é derivado das parcelas.
 
-| Coluna                   | Tipo    | Nulo | Descrição                            |
-| ------------------------ | ------- | ---- | ------------------------------------ |
-| `type`                   | `I`/`E` | Não  | Natureza das parcelas                |
-| `description`            | texto   | Não  | Descrição                            |
-| `total_amount`           | inteiro | Não  | Valor total da operação, em centavos |
-| `installment_count`      | inteiro | Não  | Quantidade de parcelas               |
-| `first_installment_date` | data    | Não  | Data informada para a 1ª parcela     |
-| `account_id`             | chave   | Não  | Conta informada na criação           |
-| `category_id`            | chave   | Não  | Categoria informada na criação       |
+- `type` (`I`/`E`, obrigatório): natureza das parcelas.
+- `description` (texto, obrigatório): descrição.
+- `total_amount` (inteiro, obrigatório): valor total da operação, em centavos.
+- `installment_count` (inteiro, obrigatório): quantidade de parcelas.
+- `first_installment_date` (data, obrigatório): data informada para a 1ª
+  parcela.
+- `account_id` (chave, obrigatório): conta informada na criação.
+- `category_id` (chave, obrigatório): categoria informada na criação.
 
 ### transfers
 
 Dinheiro que muda de uma conta para outra, em tabela própria porque não é
 receita nem despesa.
 
-| Coluna            | Tipo    | Nulo | Descrição            |
-| ----------------- | ------- | ---- | -------------------- |
-| `from_account_id` | chave   | Não  | Conta de origem      |
-| `to_account_id`   | chave   | Não  | Conta de destino     |
-| `amount`          | inteiro | Não  | Valor, em centavos   |
-| `date`            | data    | Não  | Dia da transferência |
-| `description`     | texto   | Sim  | Observação           |
+- `from_account_id` (chave, obrigatório): conta de origem.
+- `to_account_id` (chave, obrigatório): conta de destino.
+- `amount` (inteiro, obrigatório): valor, em centavos.
+- `date` (data, obrigatório): dia da transferência.
+- `description` (texto, opcional): observação.
 
 ## Valores calculados
 
 Não são colunas: são calculados na consulta, nunca armazenados. A conta, em
 particular, não guarda saldo: os saldos saem sempre dos movimentos.
 
-| Valor                        | Calculado a partir de                                   |
-| ---------------------------- | ------------------------------------------------------- |
-| Saldo atual, saldo projetado | `accounts`, `transactions` e `transfers`                |
-| Saldo acumulado, resultado   | `transactions` e `transfers`, por período               |
-| Vencido                      | `status`, `due_date` e hoje                             |
-| Variação de data e de valor  | `due_date`, `transaction_date`, `amount`, `paid_amount` |
-| Estornado                    | `reversal_date` preenchida                              |
+- **Saldo atual, saldo projetado:** `accounts`, `transactions` e `transfers`.
+- **Saldo acumulado, resultado:** `transactions` e `transfers`, por período.
+- **Vencido:** `status`, `due_date` e hoje.
+- **Variação de data e de valor:** `due_date`, `transaction_date`, `amount`,
+  `paid_amount`.
+- **Estornado:** `reversal_date` preenchida.
+- **Mês de apuração:** `status`, `accounting_month` e `transaction_date`.
 
 ## Restrições
 
@@ -237,7 +232,8 @@ com `user_id`, e as tabelas referenciadas têm o único correspondente como alvo
 **transactions**
 
 - `amount` maior que zero; `paid_amount`, quando existe, também.
-- Realizado tem `transaction_date` e `paid_amount`; Previsto e Cancelado não têm.
+- Realizado tem `transaction_date` e `paid_amount`; Previsto e Cancelado não
+  têm.
 - `reversal_date` só existe em Realizado e é igual ou posterior a
   `transaction_date`.
 - `accounting_month` é o dia 01 de um mês e não é posterior a `due_date`.
@@ -262,7 +258,7 @@ com `user_id`, e as tabelas referenciadas têm o único correspondente como alvo
 
 ## Índices
 
-Para sustentar as visões diária e mensal em `transactions`:
+Para sustentar as visões diária, mensal e anual em `transactions`:
 
 - `(account_id, due_date)`
 - `(account_id, transaction_date)`
@@ -280,6 +276,10 @@ Em `transfers`:
 - **Duas datas para o dinheiro e o orçamento:** a data do dinheiro (`due_date`,
   `transaction_date`) e o mês de competência (`accounting_month`) são colunas
   distintas.
+- **Mês de apuração calculado, não gravado:** as visões mensal e anual usam o
+  menor entre `accounting_month` e o mês de `transaction_date` (Realizado), e
+  `accounting_month` para Previsto. Gravar o valor poderia divergir do que as
+  duas colunas dizem.
 - **Estorno em `reversal_date`:** o lançamento não é duplicado. Assim não existe
   estorno de estorno.
 - **Transferência em tabela própria:** não é receita nem despesa.
