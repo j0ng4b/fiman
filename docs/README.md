@@ -12,7 +12,7 @@ junto da fatia de código que o exigir.
 - [Requisitos](requisitos.md) - o que o sistema deve fazer (RF) e qualidades
   (RNF).
 - [Regras](regras.md) - regras de negócio e fórmulas de cálculo (RN).
-- [Modelo de dados](modelo-de-dados.md) — tabelas, colunas e restrições do
+- [Modelo de dados](modelo-de-dados.md) - tabelas, colunas e restrições do
   banco.
 - [Decisões técnicas](adr/README.md) - decisões técnicas, um arquivo por
   decisão.

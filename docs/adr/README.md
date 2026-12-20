@@ -5,8 +5,8 @@ precisar reconstruir o raciocínio depois.
 
 ## Como usar
 
-- Um arquivo por decisão, nomeado `NNNN-titulo.md`. O número é o ID e nunca é
-  reutilizado.
+- Um arquivo por decisão, nomeado `titulo.md`. O ID (`ADR-NNNN`) fica no título
+  do documento, segue a ordem de criação e nunca é reutilizado.
 - Para criar um novo, copie [`template.md`](template.md).
 - Um ADR aceito não é editado. Se a decisão mudar, cria-se outro ADR que o
   substitui, e o antigo passa a `Substituído por ADR-xxxx`.

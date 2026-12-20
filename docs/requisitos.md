@@ -1,7 +1,7 @@
 # Requisitos
 
 - **Status:** Pronto
-- **Versão:** 2.0
+- **Versão:** 2.1
 - **Última atualização:** 19-12-2026
 
 O que o sistema deve fazer (RF) e as qualidades que deve ter (RNF). Os termos
@@ -148,16 +148,13 @@ estado.
   Vencido.
 - Despesa Prevista de 400,00 com data prevista 02/10 e mês de competência
   09/2026: entra no planejado de setembro, não no de outubro. Confirmada em
-  03/10, continua em setembro.
+  03/10, continua em setembro. Confirmada em 28/08, passa a contar em agosto nas
+  visões mensal e anual, e o mês de competência continua 09/2026.
 - Despesa Realizada de 120,00 em 08/10: alterar o valor realizado é rejeitado.
   Estornada em 09/10, o original continua com 120,00 em 08/10, e o efeito é
   anulado a partir de 09/10.
 - Despesa Prevista cancelada: o estado passa a Cancelado e ela deixa de entrar
   no saldo projetado.
-- Despesa Prevista de 400,00 com data prevista 02/10 e mês de competência
-  09/2026: entra no planejado de setembro, não no de outubro. Confirmada em
-  03/10, continua em setembro. Confirmada em 28/08, passa a contar em agosto nas
-  visões mensal e anual, e o mês de competência continua 09/2026.
 
 ### Parcelamento
 

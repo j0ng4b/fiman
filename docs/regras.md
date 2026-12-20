@@ -1,7 +1,7 @@
 # Regras de negócio
 
 - **Status:** Pronto
-- **Versão:** 2.3
+- **Versão:** 2.4
 - **Última atualização:** 19-12-2026
 
 As regras que o sistema sempre cumpre: o que é válido, como se calcula e o que é
@@ -534,11 +534,10 @@ Realizados) e a projetada (Realizados e Previstos).
 
 **Tipo:** Cálculo
 
-**Saldo acumulado diário** = saldo inicial + lançamentos Realizados com data
-realizada até o dia exibido + transferências recebidas - enviadas até o dia
-exibido. Um Realizado estornado deixa de contar a partir da data do estorno.
-Existe a versão confirmada (só Realizados) e a projetada (Realizados e
-Previstos, estes pela data prevista).
+**Saldo acumulado diário** = saldo inicial + resultados dos dias até o dia
+exibido (pela data realizada nos Realizados e pela data prevista nos Previstos) +
+transferências recebidas - enviadas até o dia exibido. Existe a versão
+confirmada (só Realizados) e a projetada (Realizados e Previstos).
 
 ### RN-060
 
