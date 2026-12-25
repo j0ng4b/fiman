@@ -13,7 +13,7 @@ menos de 1s, com até 10.000 lançamentos.
 ## RNF-003
 
 O sistema deve permitir incluir um lançamento em no máximo 3 cliques ou toques a
-partir do Dashboard.
+partir do tela inicial.
 
 ## RNF-004
 
