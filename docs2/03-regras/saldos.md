@@ -2,8 +2,6 @@
 
 ## RN-SAL-001
 
-**Tipo:** Cálculo
-
 **Saldo atual** de uma conta = saldo inicial + receitas Realizadas - despesas
 Realizadas (valor realizado, com data realizada até hoje) + transferências
 recebidas - transferências enviadas.
@@ -13,8 +11,6 @@ recebidas - transferências enviadas.
 continua 0,00.
 
 ## RN-SAL-002
-
-**Tipo:** Cálculo
 
 **Saldo projetado** de uma conta na data de consulta = saldo inicial +
 lançamentos Realizados com data realizada até a data de consulta + lançamentos
@@ -27,13 +23,9 @@ transferências com data até a data de consulta (recebidas +, enviadas -).
 
 ## RN-SAL-003
 
-**Tipo:** Cálculo
-
 Um Previsto Vencido conta no saldo projetado na sua data prevista.
 
 ## RN-SAL-004
-
-**Tipo:** Cálculo
 
 Nos saldos, um Realizado estornado conta normalmente até o dia anterior à data
 do estorno e deixa de contar a partir dela.
@@ -43,15 +35,11 @@ de 08/10 já desconta os 120,00, e o de 09/10 volta ao valor anterior.
 
 ## RN-SAL-005
 
-**Tipo:** Cálculo
-
 **Saldo acumulado diário** = saldo inicial + resultados dos dias até o dia
 exibido (pela data realizada nos Realizados e pela data prevista nos Previstos) +
 transferências recebidas - enviadas até o dia exibido.
 
 ## RN-SAL-006
-
-**Tipo:** Cálculo
 
 **Saldo acumulado mensal** = saldo inicial + resultados dos meses até o mês
 exibido (pelo mês de apuração) + transferências recebidas - enviadas até o fim
@@ -62,21 +50,15 @@ do mês exibido (pelo mês da data da transferência).
 
 ## RN-SAL-007
 
-**Tipo:** Cálculo
-
 **Saldo acumulado anual** = saldo inicial + resultados dos anos até o ano
 exibido (pelo ano do mês de apuração) + transferências recebidas - enviadas até
 o fim do ano exibido (pelo ano da data da transferência).
 
 ## RN-SAL-008
 
-**Tipo:** Cálculo
-
 O saldo acumulado existe em duas versões: a confirmada, só com Realizados, e a
 projetada, com Realizados e Previstos.
 
 ## RN-SAL-009
-
-**Tipo:** Restrição
 
 Um lançamento Cancelado não entra em saldos, projeções nem métricas.

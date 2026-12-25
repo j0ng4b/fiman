@@ -2,8 +2,6 @@
 
 ## RN-VIS-001
 
-**Tipo:** Cálculo
-
 O **mês de apuração** de um lançamento Previsto é o seu mês de competência. O de
 um Realizado é o menor entre o mês de competência e o mês da data realizada.
 
@@ -16,26 +14,18 @@ em outubro; paga em 28/09, apura em setembro; paga em 03/11, apura em outubro.
 
 ## RN-VIS-002
 
-**Tipo:** Cálculo
-
 Em todas as visões, um lançamento Realizado entra com o valor realizado e um
 Previsto, com o valor previsto.
 
 ## RN-VIS-003
 
-**Tipo:** Cálculo
-
 Na visão diária, um lançamento Realizado aparece no dia da data realizada.
 
 ## RN-VIS-004
 
-**Tipo:** Cálculo
-
 Na visão diária, um lançamento Previsto aparece no dia da data prevista.
 
 ## RN-VIS-005
-
-**Tipo:** Cálculo
 
 Na visão mensal, os lançamentos são agrupados pelo mês e ano do mês de
 apuração.
@@ -45,8 +35,6 @@ visão diária mostra a despesa em 02/10, e a visão mensal, em setembro. Paga e
 28/08, aparece em 28/08 na diária e em agosto na mensal.
 
 ## RN-VIS-006
-
-**Tipo:** Cálculo
 
 Na visão anual, os lançamentos são agrupados pelo ano do mês de apuração.
 
@@ -59,14 +47,10 @@ paga em 03/01/2027, em 2027.
 
 ## RN-VIS-007
 
-**Tipo:** Cálculo
-
 As transferências aparecem, por conta, no dia, no mês e no ano da data da
 transferência, em colunas próprias (recebidas e enviadas).
 
 ## RN-VIS-008
-
-**Tipo:** Cálculo
 
 O estorno de um lançamento é exibido no dia, no mês e no ano da data do estorno,
 como um lançamento de ajuste que anula o impacto no período em que o dinheiro
@@ -77,8 +61,6 @@ retornou, sem alterar a exibição do período original.
 estorno.
 
 ## RN-VIS-009
-
-**Tipo:** Cálculo
 
 O **resultado** de um período é a soma das receitas menos a das despesas, sem
 transferências nem saldo inicial.

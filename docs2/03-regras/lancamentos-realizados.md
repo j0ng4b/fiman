@@ -2,19 +2,13 @@
 
 ## RN-REA-001
 
-**Tipo:** Cálculo
-
 Quando a data realizada não é informada, ela recebe como padrão hoje.
 
 ## RN-REA-002
 
-**Tipo:** Validação
-
 A data realizada de um lançamento não pode ser posterior a hoje.
 
 ## RN-REA-003
-
-**Tipo:** Cálculo
 
 Um lançamento criado diretamente como Realizado tem valor previsto igual ao
 valor realizado e data prevista igual à data realizada.
@@ -24,13 +18,9 @@ previsto é 85,00 e a data prevista é 10/10. O lançamento aparece como em dia.
 
 ## RN-REA-004
 
-**Tipo:** Restrição
-
 Só um lançamento Previsto pode ser confirmado.
 
 ## RN-REA-005
-
-**Tipo:** Restrição
 
 A confirmação não altera o valor previsto, a data prevista, a conta nem o mês de
 competência.
@@ -40,13 +30,9 @@ competência.
 
 ## RN-REA-006
 
-**Tipo:** Restrição
-
 Um lançamento Realizado só permite alterar a descrição e a categoria.
 
 ## RN-REA-007
-
-**Tipo:** Restrição
 
 Só um lançamento Realizado pode ser estornado.
 
@@ -55,51 +41,35 @@ lançamento continua com 120,00 em 08/10 e passa a ter a data do estorno 09/10.
 
 ## RN-REA-008
 
-**Tipo:** Cálculo
-
 Quando a data do estorno não é informada, ela recebe como padrão hoje.
 
 ## RN-REA-009
-
-**Tipo:** Validação
 
 A data do estorno não pode ser anterior à data realizada.
 
 ## RN-REA-010
 
-**Tipo:** Validação
-
 A data do estorno não pode ser futura (posterior a hoje).
 
 ## RN-REA-011
-
-**Tipo:** Restrição
 
 Um lançamento só pode ser estornado uma vez.
 
 ## RN-REA-012
 
-**Tipo:** Restrição
-
 O estorno de um lançamento não pode ser desfeito.
 
 ## RN-REA-013
-
-**Tipo:** Cálculo
 
 **Variação de data** = data realizada - data prevista, em dias. Maior que 0:
 atrasado; menor que 0: adiantado; igual a 0: em dia.
 
 ## RN-REA-014
 
-**Tipo:** Cálculo
-
 **Variação de valor**, a favor do usuário: despesa = valor previsto - valor
 realizado; receita = valor realizado - valor previsto. Positiva é favorável.
 
 ## RN-REA-015
-
-**Tipo:** Cálculo
 
 **Variação percentual** = variação de valor / valor previsto * 100.
 

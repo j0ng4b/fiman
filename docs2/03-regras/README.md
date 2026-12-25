@@ -17,14 +17,8 @@ Cada funcionalidade tem o seu arquivo, e o prefixo dela aparece nos IDs:
 
 ## Formato
 
-Uma regra por `##`, com o ID no título, a linha `**Tipo:**` e o texto. Os IDs
-são formados por `RN-{prefixo}-{número}`, a numeração começa a partir de 001 em
-cada arquivo.
-
-- **Validação:** aceita ou rejeita um dado informado.
-- **Cálculo:** diz como um valor é calculado ou derivado.
-- **Restrição:** limita o que pode ser feito, conforme o estado do registro ou a
-  relação com outros dados.
+Uma regra por `##`, com o ID no título e o texto da regra. Os IDs são formados
+por `RN-{prefixo}-{número}`, a numeração começa a partir de 001 em cada arquivo.
 
 Uma regra descreve um comportamento que se confirma com um verbo (calcula,
 rejeita, bloqueia, etc). Uma regra não deve citar outra: quando depende de um
