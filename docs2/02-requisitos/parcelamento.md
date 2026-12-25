@@ -2,9 +2,8 @@
 
 ## RF-PAR-001
 
-O sistema deve permitir criar um parcelamento, informando o valor total, a
-quantidade de parcelas, a data da primeira parcela, a conta e a categoria, e
-gerar automaticamente as parcelas mensais vinculadas.
+O sistema deve permitir criar um parcelamento e gerar automaticamente as
+parcelas mensais vinculadas.
 
 ## RF-PAR-002
 
