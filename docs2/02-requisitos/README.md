@@ -1,50 +1,38 @@
 # Requisitos
 
-Este documento responde: **o que o sistema deve fazer** (RF) e **com que
-qualidade** (RNF). Quem define o escopo são os requisitos: o que não está aqui
-está fora do escopo.
+O que o sistema deve fazer (RF) e com que qualidade (RNF). Quem define o escopo
+são os requisitos: o que não está aqui está fora do escopo.
 
-## Arquivos
+Cada funcionalidade tem o seu arquivo, e o prefixo dela aparece nos IDs:
 
-Um arquivo por funcionalidade, com o prefixo usado nos IDs:
-
-- [`contas.md`](contas.md) (`CTA`)
-- [`categorias.md`](categorias.md) (`CAT`)
-- [`lancamentos.md`](lancamentos.md) (`LAN`)
-- [`parcelamento.md`](parcelamento.md) (`PAR`)
-- [`transferencias.md`](transferencias.md) (`TRF`)
-- [`visoes-e-saldos.md`](visoes-e-saldos.md) (`VIS`)
-- [`qualidade.md`](qualidade.md) (requisitos não funcionais, sem prefixo de
-  funcionalidade)
-
-Uma funcionalidade nova ganha um arquivo e um prefixo de três letras.
+- [contas](contas.md) (`CTA`)
+- [categorias](categorias.md) (`CAT`)
+- [lançamentos](lancamentos.md) (`LAN`)
+- [parcelamento](parcelamento.md) (`PAR`)
+- [transferências](transferencias.md) (`TRF`)
+- [visões e saldos](visoes-e-saldos.md) (`VIS`)
+- [qualidade](qualidade.md) (requisitos não funcionais)
 
 ## Formato
 
-- Título `#` com o nome da funcionalidade (`# Requisitos: contas`).
-- Um requisito por `##`, com o ID no título, seguido de uma única frase.
-- A frase segue `O sistema deve {verbo} {objeto} {condição}`.
-- IDs: `RF-CTA-001` (funcional) e `RNF-001` (não funcional). A numeração começa
-  em 001 em cada arquivo.
+Um requisito por `##`, com o ID no título e uma frase no formato `O sistema
+deve {verbo} {objeto} {condição}`.
 
-## O que é requisito
+Os IDs são formados por `RF-{prefixo}-{número}` e `RNF-{número}`, a numeração
+começa a partir de 001 em cada arquivo.
 
-Um requisito é uma **capacidade visível ao usuário**, com **um só verbo**:
-cadastrar, editar, listar, confirmar, estornar, exibir.
+Exemplos:
 
-O teste para decidir:
+- `RF-CTA-001`
+- `RFN-001`
 
-- Se o usuário vê ou aciona, é requisito.
-- Se só calcula, valida ou restringe, é regra, e não se repete aqui.
-- Um requisito deve ser verificável: dá para dizer se o sistema o cumpre ou não.
-
-Nos requisitos não funcionais, a frase traz o critério medido (tempo, volume,
-limite), como em "em menos de 1 s, com até 10.000 lançamentos".
+Requisito é o que o usuário vê ou aciona, com um verbo só: cadastrar, editar,
+listar, confirmar, estornar, exibir, etc. Tem que ser possível verificar se o
+sistema cumpre. Nos RNF a frase traz a medida, como "em menos de 1s, com até
+10.000 lançamentos".
 
 ## Manutenção
 
-- Mesma capacidade, redação nova: edita no lugar e mantém o ID.
-- Outra capacidade: apaga o requisito e cria um novo com o próximo ID livre. O
-  ID apagado não é reaproveitado.
-- Nada fica marcado como obsoleto: o histórico é o git.
-- Capacidade fora do escopo atual não entra aqui: vai para uma issue.
+- Alteração na redação do requisito: mantém o ID.
+- Alteração na capacidade: apaga o requisito e cria outro com o próximo ID
+  disponível.
