@@ -1,0 +1,33 @@
+= Regras
+
+O que o sistema sempre cumpre: o que é válido, como se calcula e o que é
+proibido. Algumas regras podem ter exemplos para ilustrar melhor a sua
+definição.
+
+Cada funcionalidade tem o seu arquivo, e o prefixo dela aparece nos IDs:
+
+* xref:contas.adoc[contas] (`CTA`)
+* xref:categorias.adoc[categorias] (`CAT`)
+* xref:lancamentos.adoc[lançamentos] (`LAN`)
+* xref:lancamentos-realizados.adoc[lançamentos realizados] (`REA`)
+* xref:parcelamento.adoc[parcelamento] (`PAR`)
+* xref:transferencias.adoc[transferências] (`TRF`)
+* xref:visoes.adoc[visões] (`VIS`)
+* xref:saldos.adoc[saldos] (`SAL`)
+
+== Formato
+
+Uma regra por `==`, com o ID no título e o texto da regra. Os IDs são
+`+RN-{prefixo}-{número}+`. A numeração começa em 001 em cada arquivo. Exemplo:
+`RN-CTA-001`.
+
+Uma regra descreve um comportamento que se confirma com um verbo (calcula,
+rejeita, bloqueia, etc.). Uma regra não deve citar outra: quando depende de um
+conceito, usa o termo do glossário.
+
+== Manutenção
+
+* Alteração na redação ou o critério, mantendo o mesmo comportamento: edita no
+  lugar e mantém o ID.
+* Alterações que mudam o comportamento da regra: apaga a regra e cria outra com
+  o próximo ID livre, sem reaproveitar o apagado.

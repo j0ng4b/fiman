@@ -1,0 +1,99 @@
+= Regras: lançamentos
+:fn-cancelado: footnote:cancelado[xref:../00-glossario.adoc#cancelado[Glossário: Cancelado]]
+:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#categoria[Glossário: Categoria]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-de-inicio: footnote:data-de-inicio[xref:../00-glossario.adoc#data-de-início[Glossário: Data de início]]
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#data-prevista[Glossário: Data prevista]]
+:fn-data-realizada: footnote:data-realizada[xref:../00-glossario.adoc#data-realizada[Glossário: Data realizada]]
+:fn-hoje: footnote:hoje[xref:../00-glossario.adoc#hoje[Glossário: Hoje]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
+:fn-previsto: footnote:previsto[xref:../00-glossario.adoc#previsto[Glossário: Previsto]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#receita-e-despesa[Glossário: Receita e despesa]]
+:fn-valor-previsto: footnote:valor-previsto[xref:../00-glossario.adoc#valor-previsto[Glossário: Valor previsto]]
+:fn-valor-realizado: footnote:valor-realizado[xref:../00-glossario.adoc#valor-realizado[Glossário: Valor realizado]]
+:fn-vencido: footnote:vencido[xref:../00-glossario.adoc#vencido[Glossário: Vencido]]
+
+== RN-LAN-001
+
+O tipo do lançamento{fn-lancamento} define o sinal na soma: receitas somam e
+despesas{fn-receita-e-despesa} subtraem.
+
+== RN-LAN-002
+
+O valor previsto{fn-valor-previsto} e o valor realizado{fn-valor-realizado} de
+um lançamento devem ser maiores que zero.
+
+== RN-LAN-003
+
+Um lançamento só pode ser criado em uma conta{fn-conta} ativa.
+
+== RN-LAN-004
+
+Um lançamento só pode receber uma categoria{fn-categoria} ativa, seja na criação
+ou na troca de categoria.
+
+== RN-LAN-005
+
+As datas de um lançamento (prevista{fn-data-prevista} e
+realizada{fn-data-realizada}) não podem ser anteriores à data de
+início{fn-data-de-inicio} da conta, pois o saldo inicial já contém tudo o que
+aconteceu antes.
+
+== RN-LAN-006
+
+Todo lançamento possui um mês de competência{fn-mes-de-competencia}.
+
+== RN-LAN-007
+
+Quando o mês de competência não é informado, ele recebe como padrão o mês da
+data prevista.
+
+== RN-LAN-008
+
+O mês de competência de um lançamento não pode ser posterior ao mês da data
+prevista.
+
+== RN-LAN-009
+
+O mês de competência de um lançamento não pode ser anterior ao mês da data de
+início da conta, pois o saldo inicial já contém tudo o que aconteceu antes.
+
+== RN-LAN-010
+
+O tipo e a conta de um lançamento nunca mudam.
+
+== RN-LAN-011
+
+Ao editar a data prevista de um previsto{fn-previsto}, o mês de competência
+acompanha a nova data se era o mês da data prevista; caso contrário, é mantido.
+
+*Exemplo:* despesa prevista com data prevista 15/10 e competência 10/2026:
+mudar a data para 05/11 muda a competência para 11/2026.
+
+*Exemplo (reserva):* mesma despesa, com competência 09/2026: mudar a data para
+05/11 mantém 09/2026, e mudar para 20/08 é rejeitado, porque a competência
+ficaria posterior ao mês da data prevista.
+
+== RN-LAN-012
+
+Só um lançamento previsto pode ser cancelado{fn-cancelado}.
+
+== RN-LAN-013
+
+Cancelar um lançamento muda o seu estado para cancelado e mantém o registro.
+
+*Exemplo:* despesa prevista cancelada: o estado passa a cancelado e ela deixa de
+entrar no saldo projetado.
+
+== RN-LAN-014
+
+Um lançamento cancelado não pode ser alterado.
+
+== RN-LAN-015
+
+Um lançamento previsto é vencido{fn-vencido} quando a sua data prevista é
+anterior a hoje{fn-hoje}.
+
+*Exemplo:* lançamento previsto com data prevista 05/10, consultado em 09/10:
+aparece como vencido.

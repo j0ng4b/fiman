@@ -17,7 +17,7 @@ Cada funcionalidade tem o seu arquivo, e o prefixo dela aparece nos IDs:
 
 Um requisito por `==`, com o ID no título e uma frase no formato:
 
-    +O sistema deve {verbo} {objeto} {condição}+
+    O sistema deve {verbo} {objeto} {condição}
 
 Os IDs são `+RF-{prefixo}-{número}+` e `+RNF-{número}+`. A numeração começa em
 001 em cada arquivo.
