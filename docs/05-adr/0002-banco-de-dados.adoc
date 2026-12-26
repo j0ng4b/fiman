@@ -1,0 +1,33 @@
+= ADR-0002 - Banco de dados: PostgreSQL
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#transferência[Glossário: Transferência]]
+
+* *Status:* Aceito
+* *Data:* 2026-10-17
+
+== Contexto
+
+O sistema guarda lançamentos{fn-lancamento}, saldos e
+transferências{fn-transferencia} e usa Drizzle para acesso a dados. O modelo
+depende de restrições no banco (`CHECK`, chave externa composta, enums nativos),
+de valores monetários exatos e de um caminho para múltiplos usuários.
+
+== Decisão
+
+Usar PostgreSQL. Valores monetários em centavos, como inteiro.
+
+== Alternativas consideradas
+
+* *SQLite*
+** *Prós:* sem serviço para rodar.
+** *Contras:* tipos e restrições mais fracos; sem caminho natural para múltiplos
+   usuários.
+
+== Consequências
+
+* *Positivas:* restrições e tipos fortes no próprio banco; caminho natural para
+  múltiplos usuários.
+* *Negativas / custos:* exige um PostgreSQL em execução em desenvolvimento (por
+  exemplo, em contêiner).
+* *Riscos:* o Drizzle devolve `numeric` como texto, por isso o dinheiro fica em
+  inteiro (centavos). Datas trafegam como texto `AAAA-MM-DD`.

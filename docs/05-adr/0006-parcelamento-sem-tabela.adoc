@@ -1,0 +1,82 @@
+= ADR-0006 - Parcelamento sem tabela, operado como grupo
+:fn-cancelado: footnote:cancelado[xref:../00-glossario.adoc#cancelado[Glossário: Cancelado]]
+:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#categoria[Glossário: Categoria]]
+:fn-confirmar: footnote:confirmar[xref:../00-glossario.adoc#confirmar[Glossário: Confirmar]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#data-prevista[Glossário: Data prevista]]
+:fn-estorno: footnote:estorno[xref:../00-glossario.adoc#estorno[Glossário: Estorno]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
+:fn-parcela: footnote:parcela[xref:../00-glossario.adoc#parcela[Glossário: Parcela]]
+:fn-parcelamento: footnote:parcelamento[xref:../00-glossario.adoc#parcelamento[Glossário: Parcelamento]]
+:fn-previsto: footnote:previsto[xref:../00-glossario.adoc#previsto[Glossário: Previsto]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#realizado[Glossário: Realizado]]
+:fn-valor-previsto: footnote:valor-previsto[xref:../00-glossario.adoc#valor-previsto[Glossário: Valor previsto]]
+:fn-variacao: footnote:variacao[xref:../00-glossario.adoc#variação[Glossário: Variação]]
+
+* *Status:* Aceito
+* *Data:* 2026-12-26
+
+== Contexto
+
+Cada parcela{fn-parcela} é um lançamento{fn-lancamento}, mas as parcelas formam
+um todo. A tabela `installments` guardava dados usados só para gerar as parcelas
+do parcelamento{fn-parcelamento}, e nenhum deles é lido depois: tipo, descrição,
+conta{fn-conta} e categoria{fn-categoria} foram copiados para cada parcela, e o
+total, a quantidade e a data da primeira saem das próprias parcelas.
+
+Tratar cada parcela como lançamento independente deixava em aberto o que
+acontece quando o usuário altera uma delas: categoria, descrição e valor
+poderiam divergir dentro do mesmo parcelamento.
+
+== Decisão
+
+Remover a tabela. Em `transactions`, `installment_group_id` (UUID gerado pela
+aplicação, sem chave estrangeira) e `installment_number` identificam as parcelas
+de um parcelamento.
+
+As parcelas são operadas como um grupo:
+
+* A descrição e a categoria valem para todas as parcelas, inclusive as
+  realizadas{fn-realizado} e as canceladas{fn-cancelado}.
+* Cancelar uma parcela cancela todas as previstas{fn-previsto}, sem estornar as
+  realizadas.
+* Estornar{fn-estorno} uma parcela estorna o parcelamento: estorna todas as
+  realizadas e cancela todas as previstas.
+* O valor previsto{fn-valor-previsto}, a data prevista{fn-data-prevista} e o mês
+  de competência{fn-mes-de-competencia} não mudam: a variação{fn-variacao} só
+  aparece na confirmação{fn-confirmar}.
+* Confirmar vale só para a parcela.
+
+Como o valor previsto nunca muda, o valor total é sempre a soma dos valores
+previstos das parcelas, e a quantidade é a de parcelas geradas. A view
+`installments` expõe os dois.
+
+== Alternativas consideradas
+
+* *Manter a tabela `installments`*
+** *Prós:* guarda os parâmetros originais; a chave composta garante o mesmo
+   usuário.
+** *Contras:* os dados não são lidos depois da criação e duplicam o que as
+   parcelas já têm.
+* *Parcelas como lançamentos independentes, com valor, descrição e categoria
+  editáveis uma a uma*
+** *Prós:* flexível.
+** *Contras:* as parcelas do mesmo parcelamento divergem, e o total deixa de
+   poder ser derivado do que está gravado.
+* *Parcelamento como entidade com estado e política própria de cancelamento*
+** *Prós:* representa a compra parcelada no cartão, com devolução das parcelas
+   pagas.
+** *Contras:* exige o conceito de cartão e fatura, fora do escopo.
+
+== Consequências
+
+* *Positivas:* uma tabela a menos; o total fica estável sem ser armazenado; as
+  operações em conjunto usam `installment_group_id`.
+* *Negativas / custos:* não há como renegociar o valor, adiar a data de uma
+  parcela nem cancelar só uma (para isso, cancela-se o parcelamento e cria-se
+  outro). O estorno devolve o dinheiro à conta na data do estorno; não há crédito
+  na próxima fatura.
+* *Riscos:* sem chave estrangeira, o banco não impede parcelas do mesmo grupo
+  com `user_id` diferentes. Mitigado por gerar o id e gravar todas as parcelas
+  em uma única transação, com o `user_id` do contexto, e por testes.
