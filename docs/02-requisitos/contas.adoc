@@ -1,0 +1,27 @@
+= Requisitos: contas
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-de-inicio: footnote:data-de-inicio[xref:../00-glossario.adoc#data-de-início[Glossário: Data de início]]
+:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#inativar[Glossário: Inativar]]
+:fn-saldo-atual: footnote:saldo-atual[xref:../00-glossario.adoc#saldo-atual[Glossário: Saldo atual]]
+:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#saldo-inicial[Glossário: Saldo inicial]]
+
+== RF-CTA-001
+
+O sistema deve permitir cadastrar contas{fn-conta}, informando o saldo
+inicial{fn-saldo-inicial} e a data de início{fn-data-de-inicio} do rastreamento.
+
+== RF-CTA-002
+
+O sistema deve permitir editar contas.
+
+== RF-CTA-003
+
+O sistema deve permitir inativar{fn-inativar} contas.
+
+== RF-CTA-004
+
+O sistema deve permitir excluir contas.
+
+== RF-CTA-005
+
+O sistema deve exibir o saldo atual{fn-saldo-atual} de cada conta.

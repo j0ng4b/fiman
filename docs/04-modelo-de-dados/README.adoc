@@ -1,0 +1,44 @@
+= Modelo de dados
+:fn-estorno: footnote:estorno[xref:../00-glossario.adoc#estorno[Glossário: Estorno]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#realizado[Glossário: Realizado]]
+:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#saldo-inicial[Glossário: Saldo inicial]]
+
+Onde e como o sistema guarda as informações. O modelo está em
+link:modelo.dbml[`modelo.dbml`]: tabelas, colunas, chaves, índices e, nas notas,
+as restrições de `CHECK` e o motivo das escolhas. O schema Drizzle o implementa,
+e um teste falha quando os dois divergem.
+
+O DER abaixo é gerado do `.dbml` e não se edita.
+
+image::der.svg[DER do modelo de dados]
+
+== Convenções
+
+* *Chaves:* inteiro gerado pelo banco (identity), e toda tabela tem `id`. A
+  exceção é `transactions.installment_group_id`, um UUID gerado pela aplicação
+  (ver o ADR do parcelamento sem tabela).
+* *Dinheiro:* inteiro em centavos, até R$ 21.474.836,47 por valor.
+* *Datas:* dia civil, sem horário e sem fuso (`date`). No código, trafegam como
+  texto `AAAA-MM-DD`, nunca como objeto de data.
+* *Mês de competência*{fn-mes-de-competencia}: `date` sempre no dia 01 do mês.
+* *Enums:* `type` e `status` são enums nativos do PostgreSQL.
+* *Usuário:* `user_id` é obrigatório em todas as tabelas, exceto `users`, com
+  padrão 1. As referências a conta e categoria usam chave composta com
+  `user_id`, para que o banco impeça um registro de apontar para dados de outro
+  usuário. Na categoria, a mesma referência garante o tipo.
+* *Colunas técnicas:* `created_at` em todas as tabelas e `updated_at` em
+  `transactions`, em UTC.
+* *Valores calculados* (o xref:../00-glossario.adoc[glossário] os marca) não são
+  colunas. Os saldos saem sempre dos movimentos.
+* *Exclusão:* nenhuma em cascata.
+* *Acesso:* somente por Drizzle.
+
+O banco garante a estrutura. O comportamento (imutabilidade do
+Realizado{fn-realizado}, estorno{fn-estorno} uma só vez, travas do saldo
+inicial{fn-saldo-inicial}) fica no domínio, com testes.
+
+== Manutenção
+
+Para mudar o modelo: edite o `modelo.dbml`, rode o teste de conformidade (que
+falha), ajuste o schema Drizzle e a migração, e rode `npm run docs:der`.

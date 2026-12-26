@@ -1,0 +1,91 @@
+= Regras: saldos
+:fn-cancelado: footnote:cancelado[xref:../00-glossario.adoc#cancelado[Glossário: Cancelado]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-de-consulta: footnote:data-de-consulta[xref:../00-glossario.adoc#data-de-consulta[Glossário: Data de consulta]]
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#data-prevista[Glossário: Data prevista]]
+:fn-data-realizada: footnote:data-realizada[xref:../00-glossario.adoc#data-realizada[Glossário: Data realizada]]
+:fn-estorno: footnote:estorno[xref:../00-glossario.adoc#estorno[Glossário: Estorno]]
+:fn-hoje: footnote:hoje[xref:../00-glossario.adoc#hoje[Glossário: Hoje]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-mes-de-apuracao: footnote:mes-de-apuracao[xref:../00-glossario.adoc#mês-de-apuração[Glossário: Mês de apuração]]
+:fn-previsto: footnote:previsto[xref:../00-glossario.adoc#previsto[Glossário: Previsto]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#realizado[Glossário: Realizado]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#receita-e-despesa[Glossário: Receita e despesa]]
+:fn-resultado: footnote:resultado[xref:../00-glossario.adoc#resultado[Glossário: Resultado]]
+:fn-saldo-acumulado: footnote:saldo-acumulado[xref:../00-glossario.adoc#saldo-acumulado[Glossário: Saldo acumulado]]
+:fn-saldo-atual: footnote:saldo-atual[xref:../00-glossario.adoc#saldo-atual[Glossário: Saldo atual]]
+:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#saldo-inicial[Glossário: Saldo inicial]]
+:fn-saldo-projetado: footnote:saldo-projetado[xref:../00-glossario.adoc#saldo-projetado[Glossário: Saldo projetado]]
+:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#transferência[Glossário: Transferência]]
+:fn-valor-realizado: footnote:valor-realizado[xref:../00-glossario.adoc#valor-realizado[Glossário: Valor realizado]]
+:fn-vencido: footnote:vencido[xref:../00-glossario.adoc#vencido[Glossário: Vencido]]
+
+== RN-SAL-001
+
+*Saldo atual*{fn-saldo-atual} de uma conta{fn-conta} = saldo
+inicial{fn-saldo-inicial} + receitas{fn-receita-e-despesa}
+Realizadas{fn-realizado} - despesas Realizadas (valor
+realizado{fn-valor-realizado}, com data realizada{fn-data-realizada} até
+hoje{fn-hoje}) + transferências{fn-transferencia} recebidas - transferências
+enviadas.
+
+*Exemplo:* Conta cadastrada com saldo inicial de 1.500,00 e data de início
+09/10/2026, sem movimento: o saldo atual é 1.500,00 e o resultado de outubro
+continua 0,00.
+
+== RN-SAL-002
+
+*Saldo projetado*{fn-saldo-projetado} de uma conta na data de
+consulta{fn-data-de-consulta} = saldo inicial + lançamentos{fn-lancamento}
+Realizados com data realizada até a data de consulta + lançamentos
+Previstos{fn-previsto} com data prevista{fn-data-prevista} até a data de
+consulta (receitas +, despesas -) + transferências com data até a data de
+consulta (recebidas +, enviadas -).
+
+*Exemplo:* Conta com saldo atual de 1.000,00, receita Prevista de 500,00 em
+20/10 e despesa Prevista de 200,00 em 25/10: o saldo projetado para 31/10 é
+1.300,00.
+
+== RN-SAL-003
+
+Um Previsto Vencido{fn-vencido} conta no saldo projetado na sua data prevista.
+
+== RN-SAL-004
+
+Nos saldos, um Realizado estornado{fn-estorno} conta normalmente até o dia
+anterior à data do estorno e deixa de contar a partir dela.
+
+*Exemplo:* Despesa Realizada de 120,00 em 08/10, estornada em 09/10: o saldo de
+08/10 já desconta os 120,00, e o de 09/10 volta ao valor anterior.
+
+== RN-SAL-005
+
+*Saldo acumulado diário*{fn-saldo-acumulado} =
+saldo inicial + resultados{fn-resultado} dos dias até o dia exibido (pela data
+realizada nos Realizados e pela data prevista nos Previstos) + transferências
+recebidas - enviadas até o dia exibido.
+
+== RN-SAL-006
+
+*Saldo acumulado mensal* = saldo inicial + resultados dos meses até o mês
+exibido (pelo mês de apuração{fn-mes-de-apuracao}) + transferências recebidas -
+enviadas até o fim do mês exibido (pelo mês da data da transferência).
+
+*Exemplo:* Conta com saldo inicial de 1.000,00, resultado de setembro de +200,00
+e de outubro de -50,00: o saldo acumulado de outubro é 1.150,00.
+
+== RN-SAL-007
+
+*Saldo acumulado anual* = saldo inicial + resultados dos anos até o ano exibido
+(pelo ano do mês de apuração) + transferências recebidas - enviadas até o fim do
+ano exibido (pelo ano da data da transferência).
+
+== RN-SAL-008
+
+O saldo acumulado existe em duas versões: a confirmada, só com Realizados, e a
+projetada, com Realizados e Previstos.
+
+== RN-SAL-009
+
+Um lançamento Cancelado{fn-cancelado} não entra em saldos, projeções nem
+métricas.

@@ -1,0 +1,97 @@
+= Regras: lançamentos realizados
+:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#categoria[Glossário: Categoria]]
+:fn-confirmar: footnote:confirmar[xref:../00-glossario.adoc#confirmar[Glossário: Confirmar]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#data-prevista[Glossário: Data prevista]]
+:fn-data-realizada: footnote:data-realizada[xref:../00-glossario.adoc#data-realizada[Glossário: Data realizada]]
+:fn-estorno: footnote:estorno[xref:../00-glossario.adoc#estorno[Glossário: Estorno]]
+:fn-hoje: footnote:hoje[xref:../00-glossario.adoc#hoje[Glossário: Hoje]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
+:fn-previsto: footnote:previsto[xref:../00-glossario.adoc#previsto[Glossário: Previsto]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#realizado[Glossário: Realizado]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#receita-e-despesa[Glossário: Receita e despesa]]
+:fn-valor-previsto: footnote:valor-previsto[xref:../00-glossario.adoc#valor-previsto[Glossário: Valor previsto]]
+:fn-valor-realizado: footnote:valor-realizado[xref:../00-glossario.adoc#valor-realizado[Glossário: Valor realizado]]
+:fn-variacao: footnote:variacao[xref:../00-glossario.adoc#variação[Glossário: Variação]]
+
+== RN-REA-001
+
+Quando a data realizada{fn-data-realizada} não é informada, ela recebe como
+padrão hoje{fn-hoje}.
+
+== RN-REA-002
+
+A data realizada de um lançamento{fn-lancamento} não pode ser posterior a hoje.
+
+== RN-REA-003
+
+Um lançamento criado diretamente como realizado{fn-realizado} tem valor
+previsto{fn-valor-previsto} igual ao valor realizado{fn-valor-realizado} e data
+prevista{fn-data-prevista} igual à data realizada.
+
+*Exemplo:* registrar uma despesa já Realizada de 85,00 em 10/10: o valor
+previsto é 85,00 e a data prevista é 10/10. O lançamento aparece como em dia.
+
+== RN-REA-004
+
+Só um lançamento previsto{fn-previsto} pode ser confirmado{fn-confirmar}.
+
+== RN-REA-005
+
+A confirmação não altera o valor previsto, a data prevista, a conta{fn-conta}
+nem o mês de competência{fn-mes-de-competencia}.
+
+*Exemplo:* despesa prevista de 400,00 com data prevista 02/10 e competência
+09/2026, confirmada em 28/08: a competência continua 09/2026.
+
+== RN-REA-006
+
+Um lançamento realizado só permite alterar a descrição e a
+categoria{fn-categoria}.
+
+== RN-REA-007
+
+Só um lançamento realizado pode ser estornado{fn-estorno}.
+
+*Exemplo:* despesa realizada de 120,00 em 08/10, estornada em 09/10: o
+lançamento continua com 120,00 em 08/10 e passa a ter a data do estorno 09/10.
+
+== RN-REA-008
+
+Quando a data do estorno não é informada, ela recebe como padrão hoje.
+
+== RN-REA-009
+
+A data do estorno não pode ser anterior à data realizada.
+
+== RN-REA-010
+
+A data do estorno não pode ser futura (posterior a hoje).
+
+== RN-REA-011
+
+Um lançamento só pode ser estornado uma vez.
+
+== RN-REA-012
+
+O estorno de um lançamento não pode ser desfeito.
+
+== RN-REA-013
+
+*Variação de data*{fn-variacao} = data realizada - data prevista, em dias. Maior
+que 0: atrasado; menor que 0: adiantado; igual a 0: em dia.
+
+== RN-REA-014
+
+*Variação de valor*, a favor do usuário: despesa{fn-receita-e-despesa} = valor
+previsto - valor realizado; receita = valor realizado - valor previsto. Positiva
+é favorável.
+
+== RN-REA-015
+
+*Variação percentual* = variação de valor / valor previsto * 100.
+
+*Exemplo (variações):* conta de luz prevista em 120,00 para 10/10, paga com
+118,50 em 08/10: adiantada em 2 dias, variação de valor de 1,50 a favor do
+usuário (1,25%).

@@ -1,0 +1,37 @@
+= Regras: contas
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-de-inicio: footnote:data-de-inicio[xref:../00-glossario.adoc#data-de-início[Glossário: Data de início]]
+:fn-hoje: footnote:hoje[xref:../00-glossario.adoc#hoje[Glossário: Hoje]]
+:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#inativar[Glossário: Inativar]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#saldo-inicial[Glossário: Saldo inicial]]
+:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#transferência[Glossário: Transferência]]
+
+== RN-CTA-001
+
+O saldo inicial{fn-saldo-inicial} da conta{fn-conta} pode ser positivo, zero ou
+negativo.
+
+== RN-CTA-002
+
+Quando a data de início{fn-data-de-inicio} da conta não é informada, ela recebe
+como padrão hoje{fn-hoje}.
+
+== RN-CTA-003
+
+A data de início da conta não pode ser futura.
+
+== RN-CTA-004
+
+O saldo inicial e a data de início só podem ser alterados enquanto a conta não
+tiver nenhum lançamento{fn-lancamento} nem transferência{fn-transferencia}.
+
+== RN-CTA-005
+
+Uma conta só pode ser excluída se não tiver lançamentos nem transferências. Caso
+contrário, só pode ser inativada{fn-inativar}.
+
+== RN-CTA-006
+
+Uma conta inativa permanece no histórico, e os lançamentos e as transferências
+já existentes dela não são afetados.

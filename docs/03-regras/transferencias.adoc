@@ -1,0 +1,56 @@
+= Regras: transferências
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-de-inicio: footnote:data-de-inicio[xref:../00-glossario.adoc#data-de-início[Glossário: Data de início]]
+:fn-hoje: footnote:hoje[xref:../00-glossario.adoc#hoje[Glossário: Hoje]]
+:fn-saldo-atual: footnote:saldo-atual[xref:../00-glossario.adoc#saldo-atual[Glossário: Saldo atual]]
+:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#saldo-inicial[Glossário: Saldo inicial]]
+:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#transferência[Glossário: Transferência]]
+
+== RN-TRF-001
+
+O valor de uma transferência{fn-transferencia} deve ser maior que zero.
+
+== RN-TRF-002
+
+A conta{fn-conta} de origem de uma transferência deve ser diferente da conta de
+destino.
+
+== RN-TRF-003
+
+Uma transferência só pode ser feita entre contas ativas.
+
+== RN-TRF-004
+
+Quando a data da transferência não é informada, ela recebe como padrão
+hoje{fn-hoje}.
+
+== RN-TRF-005
+
+A data da transferência não pode ser posterior a hoje, pois não existe
+planejamento de transferências.
+
+== RN-TRF-006
+
+A data da transferência não pode ser anterior à data de início{fn-data-de-inicio}
+da conta de origem nem da conta de destino, pois o saldo
+inicial{fn-saldo-inicial} já contém tudo o que aconteceu antes.
+
+== RN-TRF-007
+
+A conta de origem deve ter saldo atual{fn-saldo-atual} maior ou igual ao valor
+da transferência.
+
+*Exemplo:* "Conta Corrente" com 1.000,00 e "Investimentos" com 500,00.
+Transferir 300,00 da primeira para a segunda: os saldos passam a 700,00 e
+800,00. Transferir 1.200,00 da "Conta Corrente" é rejeitado.
+
+== RN-TRF-008
+
+Após criada, uma transferência só permite alterar a descrição.
+
+== RN-TRF-009
+
+Uma transferência não pode ser excluída.
+
+*Exemplo:* Transferência de 300,00 enviada para a conta errada: o erro se
+corrige com uma transferência inversa de 300,00.

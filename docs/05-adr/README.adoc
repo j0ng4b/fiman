@@ -1,0 +1,26 @@
+= Registros de decisão de arquitetura (ADR)
+
+Um ADR por decisão técnica relevante: o que foi decidido e por quê.
+
+== Como usar
+
+* Um arquivo por decisão, nomeado `NNNN-titulo.adoc`. O número é o ID e nunca é
+  reutilizado.
+* Para criar um novo, usa xref:0000-template.adoc[o template].
+* Um ADR aceito não é editado. Se a decisão mudar, cria-se outro ADR que o
+  substitui, e o antigo passa a `Substituído por ADR-xxxx`.
+* O status é `Aceito` ou `Substituído por ADR-xxxx`.
+* Datas no formato `AAAA-MM-DD`.
+
+== Decisões
+
+* xref:0001-monorepo.adoc[ADR-0001]: Monorepo
+* xref:0002-banco-de-dados.adoc[ADR-0002]: Banco de dados: PostgreSQL
+* xref:0003-usuario-padrao-sem-autenticacao.adoc[ADR-0003]: `user_id` em todas as
+  entidades, sem autenticação no MVP
+* xref:0004-eixos-de-tempo.adoc[ADR-0004]: Dois eixos de tempo: data do dinheiro
+  e mês de competência
+* xref:0005-mes-de-apuracao.adoc[ADR-0005]: Mês de apuração: o mês em que o
+  dinheiro conta nas visões
+* xref:0006-parcelamento-sem-tabela.adoc[ADR-0006]: Parcelamento sem tabela,
+  operado como grupo
