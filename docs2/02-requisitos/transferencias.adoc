@@ -1,6 +1,6 @@
 = Requisitos: transferências
-:fn-conta: footnote:conta[xref:../00-glossario.adoc#_conta[Glossário: Conta]]
-:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#_transferência[Glossário: Transferência]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#transferência[Glossário: Transferência]]
 
 == RF-TRF-001
 

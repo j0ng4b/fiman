@@ -1,9 +1,9 @@
 = Requisitos: contas
-:fn-conta: footnote:conta[xref:../00-glossario.adoc#_conta[Glossário: Conta]]
-:fn-data-de-inicio: footnote:data-de-inicio[xref:../00-glossario.adoc#_data_de_início[Glossário: Data de início]]
-:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#_inativar[Glossário: Inativar]]
-:fn-saldo-atual: footnote:saldo-atual[xref:../00-glossario.adoc#_saldo_atual[Glossário: Saldo atual]]
-:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#_saldo_inicial[Glossário: Saldo inicial]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#conta[Glossário: Conta]]
+:fn-data-de-inicio: footnote:data-de-inicio[xref:../00-glossario.adoc#data-de-início[Glossário: Data de início]]
+:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#inativar[Glossário: Inativar]]
+:fn-saldo-atual: footnote:saldo-atual[xref:../00-glossario.adoc#saldo-atual[Glossário: Saldo atual]]
+:fn-saldo-inicial: footnote:saldo-inicial[xref:../00-glossario.adoc#saldo-inicial[Glossário: Saldo inicial]]
 
 == RF-CTA-001
 

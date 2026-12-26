@@ -1,9 +1,9 @@
 = Requisitos: qualidade
-:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#_lançamento[Glossário: Lançamento]]
-:fn-saldo-projetado: footnote:saldo-projetado[xref:../00-glossario.adoc#_saldo_projetado[Glossário: Saldo projetado]]
-:fn-visao-anual: footnote:visao-anual[xref:../00-glossario.adoc#_visão_anual[Glossário: Visão anual]]
-:fn-visao-diaria: footnote:visao-diaria[xref:../00-glossario.adoc#_visão_diária[Glossário: Visão diária]]
-:fn-visao-mensal: footnote:visao-mensal[xref:../00-glossario.adoc#_visão_mensal[Glossário: Visão mensal]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
+:fn-saldo-projetado: footnote:saldo-projetado[xref:../00-glossario.adoc#saldo-projetado[Glossário: Saldo projetado]]
+:fn-visao-anual: footnote:visao-anual[xref:../00-glossario.adoc#visão-anual[Glossário: Visão anual]]
+:fn-visao-diaria: footnote:visao-diaria[xref:../00-glossario.adoc#visão-diária[Glossário: Visão diária]]
+:fn-visao-mensal: footnote:visao-mensal[xref:../00-glossario.adoc#visão-mensal[Glossário: Visão mensal]]
 
 == RNF-001
 

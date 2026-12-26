@@ -1,7 +1,7 @@
 = Requisitos: categorias
-:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#_categoria[Glossário: Categoria]]
-:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#_inativar[Glossário: Inativar]]
-:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#_receita_e_despesa[Glossário: Receita e despesa]]
+:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#categoria[Glossário: Categoria]]
+:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#inativar[Glossário: Inativar]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#receita-e-despesa[Glossário: Receita e despesa]]
 
 == RF-CAT-001
 

@@ -1,8 +1,8 @@
 = Requisitos: parcelamento
-:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#_data_prevista[Glossário: Data prevista]]
-:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#_mês_de_competência[Glossário: Mês de competência]]
-:fn-parcela: footnote:parcela[xref:../00-glossario.adoc#_parcela[Glossário: Parcela]]
-:fn-parcelamento: footnote:parcelamento[xref:../00-glossario.adoc#_parcelamento[Glossário: Parcelamento]]
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#data-prevista[Glossário: Data prevista]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
+:fn-parcela: footnote:parcela[xref:../00-glossario.adoc#parcela[Glossário: Parcela]]
+:fn-parcelamento: footnote:parcelamento[xref:../00-glossario.adoc#parcelamento[Glossário: Parcelamento]]
 
 == RF-PAR-001
 
