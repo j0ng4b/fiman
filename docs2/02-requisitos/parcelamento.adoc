@@ -1,0 +1,16 @@
+= Requisitos: parcelamento
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#_data_prevista[Glossário: Data prevista]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#_mês_de_competência[Glossário: Mês de competência]]
+:fn-parcela: footnote:parcela[xref:../00-glossario.adoc#_parcela[Glossário: Parcela]]
+:fn-parcelamento: footnote:parcelamento[xref:../00-glossario.adoc#_parcelamento[Glossário: Parcelamento]]
+
+== RF-PAR-001
+
+O sistema deve permitir criar um parcelamento{fn-parcelamento} e gerar
+automaticamente as parcelas{fn-parcela} mensais vinculadas.
+
+== RF-PAR-002
+
+O sistema deve permitir, ao criar um parcelamento, aplicar a todas as parcelas o
+mês de competência{fn-mes-de-competencia} anterior ao mês da data
+prevista{fn-data-prevista}.

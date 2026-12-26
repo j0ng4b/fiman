@@ -1,0 +1,21 @@
+= Requisitos: categorias
+:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#_categoria[Glossário: Categoria]]
+:fn-inativar: footnote:inativar[xref:../00-glossario.adoc#_inativar[Glossário: Inativar]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#_receita_e_despesa[Glossário: Receita e despesa]]
+
+== RF-CAT-001
+
+O sistema deve permitir cadastrar categorias{fn-categoria} de receita e de
+despesa{fn-receita-e-despesa}.
+
+== RF-CAT-002
+
+O sistema deve permitir editar categorias.
+
+== RF-CAT-003
+
+O sistema deve permitir inativar{fn-inativar} categorias.
+
+== RF-CAT-004
+
+O sistema deve permitir excluir categorias.

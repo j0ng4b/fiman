@@ -1,0 +1,37 @@
+= Requisitos: qualidade
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#_lançamento[Glossário: Lançamento]]
+:fn-saldo-projetado: footnote:saldo-projetado[xref:../00-glossario.adoc#_saldo_projetado[Glossário: Saldo projetado]]
+:fn-visao-anual: footnote:visao-anual[xref:../00-glossario.adoc#_visão_anual[Glossário: Visão anual]]
+:fn-visao-diaria: footnote:visao-diaria[xref:../00-glossario.adoc#_visão_diária[Glossário: Visão diária]]
+:fn-visao-mensal: footnote:visao-mensal[xref:../00-glossario.adoc#_visão_mensal[Glossário: Visão mensal]]
+
+== RNF-001
+
+O sistema deve listar lançamentos{fn-lancamento} filtrados por período em menos
+de 300ms, com até 10.000 lançamentos.
+
+== RNF-002
+
+O sistema deve exibir as visões diária{fn-visao-diaria}, mensal{fn-visao-mensal}
+e anual{fn-visao-anual} e o saldo projetado{fn-saldo-projetado} em menos de 1s,
+com até 10.000 lançamentos.
+
+== RNF-003
+
+O sistema deve permitir incluir um lançamento em no máximo 3 cliques ou toques a
+partir da tela inicial.
+
+== RNF-004
+
+O sistema deve ser funcional em telas de desktop e de celular, com a interface
+projetada primeiro para celular.
+
+== RNF-005
+
+O sistema deve gravar de forma atômica as operações que alteram mais de um
+registro, sem deixar dados parciais em caso de falha.
+
+== RNF-006
+
+O sistema deve trabalhar com uma única moeda, o real (BRL), e representar os
+valores monetários sem erro de arredondamento.

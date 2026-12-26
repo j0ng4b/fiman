@@ -1,0 +1,43 @@
+= Requisitos: visões e saldos
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#_conta[Glossário: Conta]]
+:fn-data-de-consulta: footnote:data-de-consulta[xref:../00-glossario.adoc#_data_de_consulta[Glossário: Data de consulta]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#_lançamento[Glossário: Lançamento]]
+:fn-previsto: footnote:previsto[xref:../00-glossario.adoc#_previsto[Glossário: Previsto]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#_realizado[Glossário: Realizado]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#_receita_e_despesa[Glossário: Receita e despesa]]
+:fn-resultado: footnote:resultado[xref:../00-glossario.adoc#_resultado[Glossário: Resultado]]
+:fn-saldo-acumulado: footnote:saldo-acumulado[xref:../00-glossario.adoc#_saldo_acumulado[Glossário: Saldo acumulado]]
+:fn-saldo-projetado: footnote:saldo-projetado[xref:../00-glossario.adoc#_saldo_projetado[Glossário: Saldo projetado]]
+:fn-transferencia: footnote:transferencia[xref:../00-glossario.adoc#_transferência[Glossário: Transferência]]
+:fn-visao-anual: footnote:visao-anual[xref:../00-glossario.adoc#_visão_anual[Glossário: Visão anual]]
+:fn-visao-diaria: footnote:visao-diaria[xref:../00-glossario.adoc#_visão_diária[Glossário: Visão diária]]
+:fn-visao-mensal: footnote:visao-mensal[xref:../00-glossario.adoc#_visão_mensal[Glossário: Visão mensal]]
+
+== RF-VIS-001
+
+O sistema deve exibir o saldo projetado{fn-saldo-projetado} de uma
+conta{fn-conta} para uma data de consulta{fn-data-de-consulta}, considerando os
+lançamentos{fn-lancamento} previstos{fn-previsto}.
+
+== RF-VIS-002
+
+O sistema deve exibir a visão diária{fn-visao-diaria}.
+
+== RF-VIS-003
+
+O sistema deve exibir a visão mensal{fn-visao-mensal}.
+
+== RF-VIS-004
+
+O sistema deve exibir a visão anual{fn-visao-anual}.
+
+== RF-VIS-005
+
+O sistema deve exibir, em cada visão, para cada conta, as receitas, as
+despesas{fn-receita-e-despesa}, as transferências{fn-transferencia} recebidas e
+enviadas, o resultado{fn-resultado} e o saldo acumulado{fn-saldo-acumulado}.
+
+== RF-VIS-006
+
+O sistema deve exibir o saldo acumulado em duas versões: a confirmada, só com
+realizados{fn-realizado}, e a projetada, com realizados e previstos.

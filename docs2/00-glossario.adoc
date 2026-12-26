@@ -1,8 +1,8 @@
 = Glossário
 
 Os termos do sistema e como cada um se chama no código. Os docs usam o termo em
-português, e o código e o banco usam o nome em "Em código". O que é "calculado"
-não é salvo no banco.
+português, e o código e o banco usam o nome indicado em _Em código_. O que é
+"calculado" não é salvo no banco.
 
 == Cancelado
 

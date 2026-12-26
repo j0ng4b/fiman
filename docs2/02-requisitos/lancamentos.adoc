@@ -1,0 +1,73 @@
+= Requisitos: lançamentos
+:fn-cancelado: footnote:cancelado[xref:../00-glossario.adoc#_cancelado[Glossário: Cancelado]]
+:fn-categoria: footnote:categoria[xref:../00-glossario.adoc#_categoria[Glossário: Categoria]]
+:fn-confirmar: footnote:confirmar[xref:../00-glossario.adoc#_confirmar[Glossário: Confirmar]]
+:fn-conta: footnote:conta[xref:../00-glossario.adoc#_conta[Glossário: Conta]]
+:fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#_data_prevista[Glossário: Data prevista]]
+:fn-data-realizada: footnote:data-realizada[xref:../00-glossario.adoc#_data_realizada[Glossário: Data realizada]]
+:fn-estorno: footnote:estorno[xref:../00-glossario.adoc#_estorno[Glossário: Estorno]]
+:fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#_lançamento[Glossário: Lançamento]]
+:fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#_mês_de_competência[Glossário: Mês de competência]]
+:fn-previsto: footnote:previsto[xref:../00-glossario.adoc#_previsto[Glossário: Previsto]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#_realizado[Glossário: Realizado]]
+:fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#_receita_e_despesa[Glossário: Receita e despesa]]
+:fn-valor-previsto: footnote:valor-previsto[xref:../00-glossario.adoc#_valor_previsto[Glossário: Valor previsto]]
+:fn-valor-realizado: footnote:valor-realizado[xref:../00-glossario.adoc#_valor_realizado[Glossário: Valor realizado]]
+:fn-variacao: footnote:variacao[xref:../00-glossario.adoc#_variação[Glossário: Variação]]
+:fn-vencido: footnote:vencido[xref:../00-glossario.adoc#_vencido[Glossário: Vencido]]
+
+== RF-LAN-001
+
+O sistema deve permitir registrar lançamentos{fn-lancamento} (receitas e
+despesas{fn-receita-e-despesa}) como previstos{fn-previsto}, informando o valor
+previsto{fn-valor-previsto} e a data prevista{fn-data-prevista}.
+
+== RF-LAN-002
+
+O sistema deve permitir registrar lançamentos (receitas e despesas) como
+realizados{fn-realizado}, informando o valor realizado{fn-valor-realizado} e a
+data realizada{fn-data-realizada}.
+
+== RF-LAN-003
+
+O sistema deve permitir informar, ao registrar um lançamento, o mês de
+competência{fn-mes-de-competencia}.
+
+== RF-LAN-004
+
+O sistema deve permitir editar lançamentos previstos.
+
+== RF-LAN-005
+
+O sistema deve permitir editar a descrição e a categoria{fn-categoria} de
+lançamentos realizados.
+
+== RF-LAN-006
+
+O sistema deve permitir confirmar{fn-confirmar} um lançamento previsto,
+informando a data realizada e o valor realizado.
+
+== RF-LAN-007
+
+O sistema deve permitir cancelar{fn-cancelado} lançamentos previstos.
+
+== RF-LAN-008
+
+O sistema deve permitir estornar{fn-estorno} um lançamento realizado,
+registrando a data do estorno no próprio lançamento, que permanece visível.
+
+== RF-LAN-009
+
+O sistema deve indicar, em cada lançamento, o estado e a pontualidade: previsto,
+vencido{fn-vencido}, realizado em dia, realizado adiantado ou realizado
+atrasado.
+
+== RF-LAN-010
+
+O sistema deve exibir a variação{fn-variacao} de valor, absoluta e percentual,
+dos lançamentos realizados.
+
+== RF-LAN-011
+
+O sistema deve listar os lançamentos, com filtro por período, conta{fn-conta},
+categoria e estado.
