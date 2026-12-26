@@ -1,0 +1,17 @@
+= Documentação: Fiman
+
+Cada documento responde a uma pergunta.
+
+* xref:00-glossario.adoc[Glossário]: o que cada termo significa e como se chama
+  no código.
+* xref:01-visao.adoc[Visão]: por que o sistema existe.
+* xref:02-requisitos/README.adoc[Requisitos]: o que o sistema deve fazer e com
+  que qualidade.
+* xref:03-regras/README.adoc[Regras]: o que o sistema sempre cumpre, com
+  exemplos.
+* xref:04-modelo-de-dados.adoc[Modelo de dados]: onde e como se guarda.
+
+== Termos do glossário
+
+Na primeira ocorrência de um termo do glossário em cada arquivo, uma nota de
+rodapé leva ao verbete.
