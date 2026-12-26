@@ -1,10 +1,12 @@
 = Requisitos: parcelamento
 :fn-categoria: footnote:categoria[xref:../00-glossario.adoc#categoria[Glossário: Categoria]]
 :fn-data-prevista: footnote:data-prevista[xref:../00-glossario.adoc#data-prevista[Glossário: Data prevista]]
+:fn-estorno: footnote:estorno[xref:../00-glossario.adoc#estorno[Glossário: Estorno]]
 :fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
 :fn-parcela: footnote:parcela[xref:../00-glossario.adoc#parcela[Glossário: Parcela]]
 :fn-parcelamento: footnote:parcelamento[xref:../00-glossario.adoc#parcelamento[Glossário: Parcelamento]]
 :fn-previsto: footnote:previsto[xref:../00-glossario.adoc#previsto[Glossário: Previsto]]
+:fn-realizado: footnote:realizado[xref:../00-glossario.adoc#realizado[Glossário: Realizado]]
 
 == RF-PAR-001
 
@@ -36,3 +38,13 @@ parcelamento a partir de qualquer uma delas.
 
 O sistema deve listar as parcelas de um parcelamento, exibindo a posição de cada
 parcela (n/N) e o valor total do parcelamento.
+
+== RF-PAR-007
+
+O sistema deve permitir, ao cancelar as parcelas de um parcelamento, optar por
+estornar{fn-estorno} também as parcelas realizadas{fn-realizado}.
+
+== RF-PAR-008
+
+O sistema deve informar, antes de cancelar ou estornar um parcelamento, quais
+parcelas serão afetadas.

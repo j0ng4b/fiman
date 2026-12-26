@@ -8,6 +8,8 @@
 :fn-hoje: footnote:hoje[xref:../00-glossario.adoc#hoje[Glossário: Hoje]]
 :fn-lancamento: footnote:lancamento[xref:../00-glossario.adoc#lançamento[Glossário: Lançamento]]
 :fn-mes-de-competencia: footnote:mes-de-competencia[xref:../00-glossario.adoc#mês-de-competência[Glossário: Mês de competência]]
+:fn-parcela: footnote:parcela[xref:../00-glossario.adoc#parcela[Glossário: Parcela]]
+:fn-parcelamento: footnote:parcelamento[xref:../00-glossario.adoc#parcelamento[Glossário: Parcelamento]]
 :fn-previsto: footnote:previsto[xref:../00-glossario.adoc#previsto[Glossário: Previsto]]
 :fn-receita-e-despesa: footnote:receita-e-despesa[xref:../00-glossario.adoc#receita-e-despesa[Glossário: Receita e despesa]]
 :fn-valor-previsto: footnote:valor-previsto[xref:../00-glossario.adoc#valor-previsto[Glossário: Valor previsto]]
@@ -86,10 +88,6 @@ Cancelar um lançamento muda o seu estado para cancelado e mantém o registro.
 *Exemplo:* despesa prevista cancelada: o estado passa a cancelado e ela deixa de
 entrar no saldo projetado.
 
-== RN-LAN-014
-
-Um lançamento cancelado não pode ser alterado.
-
 == RN-LAN-015
 
 Um lançamento previsto é vencido{fn-vencido} quando a sua data prevista é
@@ -97,3 +95,9 @@ anterior a hoje{fn-hoje}.
 
 *Exemplo:* lançamento previsto com data prevista 05/10, consultado em 09/10:
 aparece como vencido.
+
+== RN-LAN-016
+
+Um lançamento cancelado não pode ser alterado, exceto a descrição e a categoria
+de uma parcela{fn-parcela}, que acompanham as demais parcelas do
+parcelamento{fn-parcelamento}.
