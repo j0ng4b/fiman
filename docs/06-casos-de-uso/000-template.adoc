@@ -1,0 +1,38 @@
+= UC-NNN - Nome (verbo + objeto)
+
+* *Requisitos:* RF-xxx
+* *Telas:* nome das telas no protótipo
+
+== Objetivo
+
+// Uma frase
+
+== Pré-condições
+
+-
+
+== Pós-condições (sucesso)
+
+-
+
+== Fluxo principal
+
+. O usuário ...
+. O sistema ...
+
+== Fluxos alternativos
+
+* *A1 - (passo 2) condição:*
+    . ...
+
+== Fluxos de exceção
+
+* *E1 - (passo 2) erro (RN-xxx):* o sistema exibe a mensagem "..." e ...
+
+<!--
+- Cite a regra de negócio (RN-xxx) no passo em que ela vale, não em uma lista à
+- parte.
+-
+- Não repita exemplos e valores dos requisitos: o caso de uso conta o fluxo, o
+- requisito dá os exemplos.
+-->

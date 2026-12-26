@@ -1,0 +1,9 @@
+= Casos de uso
+
+Passo a passo de como o usuário realiza uma tarefa no sistema. Para criar um
+novo, use xref:template.adoc[o template]. Nomeie o arquivo seguindo o farmato
+`UC-NNN-verbo-objeto.md`.
+
+== Casos
+
+Lista de casos de uso:
