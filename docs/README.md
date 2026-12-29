@@ -1,5 +1,9 @@
 # Documentação: Fiman
 
+Fiman - Sistema para auxiliar o gerenciamento de finanças pessoais.
+
+## Organização da documentação
+
 A documentação está separada em alguns arquivos onde cada um deles busca
 responder a uma pergunta:
 
