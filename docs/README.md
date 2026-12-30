@@ -12,5 +12,5 @@ responder a uma pergunta:
 - [Visão](visao.md): por que o sistema existe e para quem ele pode ser útil.
 - [Requisitos](requisitos/README.md): o que o sistema deve fazer e com que
   qualidade.
-- [Regras](<>): o que o sistema sempre cumpre, com exemplos.
+- [Regras](regras/README.md): o que o sistema sempre cumpre, com exemplos.
 - [Modelo de dados](<>): onde, o que e como se guarda.
