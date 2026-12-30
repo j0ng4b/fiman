@@ -62,11 +62,11 @@ O estorno de um lançamento não pode ser desfeito.
 
 ## RN-REA-013
 
-**Variação de data** = data realizada - data prevista, em dias.
+**Variação de data** = `data realizada` - `data prevista`, em dias.
 
-- < 0: adiantado.
-- = 0: em dia.
-- > 0: atrasado.
+- <0: adiantado.
+- =0: em dia.
+- \>0: atrasado.
 
 ## RN-REA-014
 
