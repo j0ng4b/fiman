@@ -36,11 +36,16 @@ Um previsto vencido conta no saldo projetado na sua data prevista.
 ## RN-SAL-004
 
 Nos saldos, um realizado estornado conta normalmente até o dia anterior à data
-do estorno e deixa de contar a partir dela.
+do estorno e deixa de contar a partir dela. O mesmo corte vale para os saldos
+diário, mensal e anual.
 
 **Exemplo:** despesa realizada de R$ 120,00 em 08/10, estornada em 09/10: o
 saldo de 08/10 ainda desconta os R$ 120,00, e o de 09/10 volta ao valor
-anterior, isso é, sem o desconto da despesa.
+anterior, isto é, sem o desconto da despesa.
+
+**Exemplo:** despesa de R$ 120,00 com competência em setembro, paga em 10/10 e
+estornada em 15/10: o saldo acumulado de setembro continua descontando os
+R$ 120,00, e o de outubro não desconta mais.
 
 ## RN-SAL-005
 
@@ -61,6 +66,9 @@ mês da data da transferência).
 > [!NOTE]
 >
 > - Uma transferência pode ser de entrada (+) ou de saída (-).
+> - O saldo acumulado mensal pode diferir do saldo diário do último dia do mês:
+>   o mensal considera o mês de apuração, e o diário, a data realizada ou
+>   prevista.
 
 **Exemplo:** conta com saldo inicial de R$ 1.000,00, resultado de setembro de
 +R$ 200,00 e de outubro de -R$ 50,00: o saldo acumulado de outubro é
@@ -75,6 +83,9 @@ exibido (pelo ano da data da transferência).
 > [!NOTE]
 >
 > - Uma transferência pode ser de entrada (+) ou de saída (-).
+> - O saldo acumulado anual pode diferir do saldo diário do último dia do ano:
+>   o anual considera o mês de apuração, e o diário, a data realizada ou
+>   prevista.
 
 ## RN-SAL-008
 

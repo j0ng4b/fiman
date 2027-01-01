@@ -20,6 +20,10 @@ Cada funcionalidade tem o seu arquivo, e o prefixo dela aparece nos IDs:
 Uma regra descreve um comportamento que se confirma com um verbo (calcula,
 rejeita, bloqueia, etc.).
 
+Cada regra é atômica: descreve um único comportamento, testável isoladamente. Se
+uma parte pode falhar ou mudar sem a outra, são duas regras. Uma fórmula com
+várias parcelas é um comportamento só.
+
 ## Formato
 
 - Uma regra por `##`, com o ID no título e o texto da regra.
@@ -35,7 +39,7 @@ Exemplo:
 ## Manutenção
 
 - Uma regra não deve citar outra.
-- Alteração na redação ou o critério, mantendo o mesmo comportamento: edita no
+- Alteração na redação ou no critério, mantendo o mesmo comportamento: edita no
   lugar e mantém o ID.
 - Alterações que mudam o comportamento da regra: apaga a regra e cria outra com
   o próximo ID livre, sem reaproveitar o apagado.
