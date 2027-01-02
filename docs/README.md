@@ -13,4 +13,5 @@ responder a uma pergunta:
 - [Requisitos](requisitos/README.md): o que o sistema deve fazer e com que
   qualidade.
 - [Regras](regras/README.md): o que o sistema sempre cumpre, com exemplos.
+- [ADRs](adr/README.md): decisões sobre o projeto.
 - [Modelo de dados](<>): onde, o que e como se guarda.
