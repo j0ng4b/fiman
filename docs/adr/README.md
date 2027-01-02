@@ -6,7 +6,6 @@ Um ADR por decisão técnica relevante: o que foi decidido e por quê.
 
 - Um arquivo por decisão, nomeado `NNNN-titulo.md`. O número é o ID e nunca é
   reutilizado.
-- Para criar um novo, usa xref:0000-template.adoc[o template].
 - Um ADR aceito não é editado. Se a decisão mudar, cria-se outro ADR que o
   substitui, e o antigo passa a `Substituído por ADR-xxxx`.
 - O status é `Aceito` ou `Substituído por ADR-xxxx`.
@@ -24,3 +23,34 @@ Um ADR por decisão técnica relevante: o que foi decidido e por quê.
   conta nas visões.
 - [ADR-0006](0006-parcelamento-sem-tabela.md): parcelamento sem tabela, operado
   como grupo.
+
+## Template
+
+Para criar um novo arquivo de decisão deve set utilizado o template abaixo.
+
+```markdown
+# ADR-xxxx - Título
+
+- **Status:** Aceito
+- **Data:** AAAA-MM-DD
+
+## Contexto
+
+// Que problema ou força motivou a decisão?
+
+## Decisão
+
+// O que foi decidido.
+
+## Alternativas consideradas
+
+- **Alternativa**
+    - **Prós:**
+    - **Contras:**
+
+## Consequências
+
+- **Positivas:**
+- **Negativas / custos:**
+- **Riscos:**
+```
